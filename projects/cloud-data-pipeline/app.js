@@ -8,18 +8,31 @@
 
   const I18N = {
     zh: {
-      pageTitle: "TradingServer 2.0 — 系統架構與雲端工程作品集",
+      pageTitle: "Cloud Market Data Pipeline · Calvin Tsai",
       "nav.arch": "系統架構",
       "nav.cases": "工程難題與解法",
       "nav.lifecycle": "24/7 維運流",
       "nav.stack": "技術棧",
-      "nav.role": "BACKEND / SYSTEMS / CLOUD",
-      "hero.eyebrow": "🛠️ Event-Driven Systems • Cloud Automation • MLOps",
-      "hero.title1": "24/7 雲端自動化",
-      "hero.title2": "事件驅動與資料管線架構",
-      "hero.desc": "一套從零設計並於 GCP 長期運行的生產級 Python 分散式自動化系統。整合多進程監控（Watchdog）、外部券商/數據 API 容錯與 90% 流量優化、自動化 ETL 排程、FastAPI 戰情介面與每週 MLOps 重訓管線。",
-      "hero.ctaPrimary": "探索系統架構拓撲",
-      "hero.ctaSecondary": "閱讀 4 大工程優化案例",
+      "nav.role": "PYTHON · DATA PIPELINES · GCP",
+      "hero.eyebrow": "Side Project · Python 自動化與雲端資料管線",
+      "hero.title1": "Cloud Market Data Pipeline",
+      "hero.title2": "",
+      "hero.desc": "為了在日常 BI 工具（Alteryx / Tableau）之外累積 Python 雲端實作經驗而開發的個人專案，部署於 GCP。主要解決三個實際工程問題：削減過度輪詢的 API 流量、處理上游資料延遲與缺漏重試，以及在無人值守下維持背景排程穩定運行。",
+      "hero.ctaPrimary": "檢視系統元件",
+      "hero.ctaSecondary": "閱讀 4 個踩坑筆記",
+      "ctx.header": "專案背景與範圍",
+      "ctx.k1": "開發動機",
+      "ctx.v1": "在 BI 之外練習 Python / GCP 維運",
+      "ctx.k2": "執行架構",
+      "ctx.v2": "多進程 Python + Watchdog 保活",
+      "ctx.k3": "資料防呆",
+      "ctx.v3": "Fail-Closed + 每 30 分鐘延遲重試",
+      "ctx.k4": "API 流量",
+      "ctx.v4": "增量快取減少約 90% 呼叫次數",
+      "ctx.k5": "狀態監控",
+      "ctx.v5": "FastAPI 端點 + Telegram 告警",
+      "ctx.k6": "部署環境",
+      "ctx.v6": "GCP 容器（Docker）",
       "kpi.apiLabel": "外部 API 呼叫與流量削減",
       "kpi.apiSub": "增量拉取 + 批次查詢 + 休市零呼叫",
       "kpi.payloadLabel": "單次時序資料傳輸瘦身",
@@ -62,18 +75,31 @@
       "footer.note": "Sanitized Architecture Showcase • No Proprietary Strategy or Secrets Exposed"
     },
     en: {
-      pageTitle: "TradingServer 2.0 — Systems Architecture & Cloud Engineering Portfolio",
+      pageTitle: "Cloud Market Data Pipeline · Calvin Tsai",
       "nav.arch": "Architecture",
       "nav.cases": "Case Studies",
       "nav.lifecycle": "24/7 Lifecycle",
       "nav.stack": "Tech Stack",
-      "nav.role": "BACKEND / SYSTEMS / CLOUD",
-      "hero.eyebrow": "🛠️ Event-Driven Systems • Cloud Automation • MLOps",
-      "hero.title1": "24/7 Cloud-Native",
-      "hero.title2": "Event-Driven & Data Pipeline Architecture",
-      "hero.desc": "A production Python distributed automation system engineered from scratch for GCP. Integrates a custom process watchdog, fault-tolerant external API clients (~90% traffic reduction), scheduled ETL pipelines, FastAPI endpoints, and weekly automated MLOps retraining.",
-      "hero.ctaPrimary": "Explore Architecture Topology",
-      "hero.ctaSecondary": "Read 4 Engineering Case Studies",
+      "nav.role": "PYTHON · DATA PIPELINES · GCP",
+      "hero.eyebrow": "Side Project · Python Automation & Cloud Pipelines",
+      "hero.title1": "Cloud Market Data Pipeline",
+      "hero.title2": "",
+      "hero.desc": "A personal Python automation and data pipeline running on GCP, built to practice cloud deployment, rate-limit handling, and fault-tolerant scheduling outside my day-to-day BI stack (Alteryx/Tableau). Focuses on three practical bottlenecks: cutting excessive API polling, retrying delayed upstream feeds safely, and keeping background workers alive unattended.",
+      "hero.ctaPrimary": "Explore System Components",
+      "hero.ctaSecondary": "Read 4 Engineering Notes",
+      "ctx.header": "Project Context & Scope",
+      "ctx.k1": "Why I built it",
+      "ctx.v1": "Practice Python/GCP ops beyond BI",
+      "ctx.k2": "Runtime",
+      "ctx.v2": "Multi-process Python + Watchdog",
+      "ctx.k3": "Data safety",
+      "ctx.v3": "Fail-closed + 30-min pending retry",
+      "ctx.k4": "API traffic",
+      "ctx.v4": "~90% fewer calls (incremental cache)",
+      "ctx.k5": "Telemetry",
+      "ctx.v5": "FastAPI + Telegram alerts",
+      "ctx.k6": "Hosting",
+      "ctx.v6": "GCP Container (Docker)",
       "kpi.apiLabel": "External API Calls & Traffic Cut",
       "kpi.apiSub": "Incremental Cache + Batching + Idle Gate",
       "kpi.payloadLabel": "Time-Series Payload Reduction",
@@ -266,26 +292,24 @@
     },
     cloudApi: {
       badge: "API & CLOUD OPS • LAYER 4",
-      path: "v4_core/dashboard/app.py, Dockerfile & .gcloudignore",
+      path: "v4_core/dashboard/app.py & Dockerfile",
       zh: {
-        title: "FastAPI 服務層與 GCP 資安隔離部署",
-        summary: "提供結構化 RESTful API 暴露系統快取與即時狀態，並以嚴格的容器邊界與環境變數機制實現安全、輕量的雲端部署。",
+        title: "FastAPI 狀態查詢與 GCP 容器部署",
+        summary: "透過輕量 FastAPI 端點讀取本地快取呈現系統狀態，並將執行環境打包進 Docker 部署於 GCP，方便長期無人值守運行。",
         bullets: [
-          "FastAPI 非同步介面層：解耦前端視圖與底層計算，透過 /api/* 端點讀取快取狀態，零侵入核心執行進程。",
-          "最小化部署邊界：以 v4_core/ 作為唯一生產部署目錄，透過 .gcloudignore 自動排除測試、歷史檔、日誌與大型備份。",
-          "零硬編碼機密規範：所有憑證與 API 金鑰皆透過 .env 與環境變數注入，嚴格受 .gitignore 保護不入版控。"
+          "FastAPI 唯讀介面：透過 /api/* 端點讀取標準化快取檔，讓狀態監控與核心背景Worker解耦，不影響主流程。",
+          "容器化打包（Docker）：以 v4_core/ 作為獨立執行目錄，透過環境變數管理 API 金鑰與設定，確保本機與雲端行為一致。"
         ],
-        tags: ["FastAPI", "Docker / GCP", ".gcloudignore", "12-Factor Secrets"]
+        tags: ["FastAPI", "Docker", "GCP", "Config Isolation"]
       },
       en: {
-        title: "FastAPI Service & GCP Isolated Deployment",
-        summary: "Exposes structured REST endpoints over system caches while enforcing strict container build boundaries and secret isolation on GCP.",
+        title: "FastAPI Telemetry & GCP Container Deployment",
+        summary: "Exposes read-only REST endpoints over local cache files and packages the runtime in Docker on GCP for unattended execution.",
         bullets: [
-          "FastAPI interface decouples UI telemetry from core workers by reading from standardized cache files.",
-          "Minimal deployment surface: only v4_core/ ships to GCP; .gcloudignore strips archives, tests, logs & backups.",
-          "12-Factor secret hygiene: all credentials injected via environment variables and excluded via .gitignore."
+          "FastAPI read-only layer: serves /api/* telemetry from standardized cache files without interfering with core worker loops.",
+          "Containerized runtime: isolates runnable services under v4_core/ with environment-based configuration for consistent local/cloud behavior."
         ],
-        tags: ["FastAPI", "Docker / GCP", ".gcloudignore", "12-Factor Secrets"]
+        tags: ["FastAPI", "Docker", "GCP", "Config Isolation"]
       }
     }
   };
@@ -320,13 +344,13 @@
         r: "顯著降低 CPU 與網路 I/O 尖峰負載，並完全根治 GCP 閒置 Socket 斷線導致的告警遺漏問題。"
       },
       {
-        badge: "DEVOPS • SECURITY",
+        badge: "AUTOMATION • SCHEDULED OPS",
         badgeClass: "badge-indigo",
-        title: "Case 4：GCP 雲端部署邊界隔離與自動化 MLOps 管線",
-        s: "專案同時包含生產服務、歷史研究腳本、測試檔、大型數據與機密憑證，若直接部署將造成容器臃腫與資安風險。",
-        t: "建立清晰可擴充的目錄架構、最小化部署包與零停機參數更新流程。",
-        a: "以 v4_core/ 作為單一生產根目錄，撰寫嚴格 .gcloudignore 與 .gitignore 隔離機密與非生產檔；建立每週六自動化重訓與巢狀 JSON 參數熱載入機制，並加入 CSV 空資料表頭防護。",
-        r: "實現安全、極致輕量的 GCP 容器化部署，並建立可持續演進的 24/7 自動化維運循環。"
+        title: "Case 4：從研究腳本到可長期維運的排程與熱載入架構",
+        s: "早期專案把實驗腳本、歷史資料與線上排程混在一起，每次調整參數或遇到空資料集時容易導致下游管線中斷。",
+        t: "整理出清楚的執行目錄與自動化的每週參數更新流程，減少手動重啟與人為出錯。",
+        a: "將線上排程收斂至 v4_core/ 目錄並打包為 Docker 容器；建立週六自動化重訓與巢狀 JSON 參數熱載入機制，並在 ETL 篩選 0 筆資料時強制保留 CSV 表頭避免 Pandas 報錯。",
+        r: "實現穩定的無人值守雲端運行與每週自動更新循環，同時確保管線在空資料邊界下不會崩潰。"
       }
     ],
     en: [
@@ -358,13 +382,13 @@
         r: "Smoothed CPU/network spikes and completely eliminated dropped alerts caused by cloud idle-socket resets."
       },
       {
-        badge: "DEVOPS • SECURITY",
+        badge: "AUTOMATION • SCHEDULED OPS",
         badgeClass: "badge-indigo",
-        title: "Case 4: GCP Security Isolation & Automated MLOps Pipeline",
-        s: "The repository mixed production code, offline research, test suites, large datasets, and credentials—posing deployment bloat and security risks.",
-        t: "Enforce clean production boundaries, secret hygiene, and zero-downtime weekly model updates.",
-        a: "Isolated all production services under v4_core/ with strict .gcloudignore/.gitignore rules, env-var secret injection, header-safe empty CSV guards, and automated Saturday retraining with nested JSON hot-reload.",
-        r: "Delivered a lean, secure GCP container build with a fully autonomous weekly MLOps evolution loop."
+        title: "Case 4: Packaging Research Scripts into an Unattended Scheduled Pipeline",
+        s: "Early versions mixed ad-hoc research scripts, historical datasets, and scheduled jobs, making parameter updates error-prone and breaking downstream steps on empty outputs.",
+        t: "Separate runnable services cleanly and automate weekly parameter updates without manual restarts.",
+        a: "Isolated runnable services under v4_core/ in a Docker container on GCP, added Saturday automated retraining with nested JSON hot-reload, and enforced explicit CSV header preservation on 0-row outputs to prevent Pandas crashes.",
+        r: "Enabled reliable unattended execution with weekly parameter updates and clean handling of empty-dataset edge cases."
       }
     ]
   };

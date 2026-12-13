@@ -44,10 +44,11 @@
   <header>
     <div class="eyebrow">Business Intelligence Engineer · Taipei, Taiwan</div>
     <h1>Calvin Tsai</h1>
-    <p class="lede">BI Engineer with 5 years of experience across logistics, manufacturing, and e-commerce, backed by a Big 4 audit background (EY &amp; PwC) and an MSc in Business Analytics. I build PostgreSQL data models, ETL pipelines, and production Tableau dashboards—and integrate AI with Alteryx, Tableau, and data warehouses to automate release checks and data validation.</p>
+    <p class="lede">BI Engineer with 5 years of experience across logistics, manufacturing, and e-commerce, backed by a Big 4 audit background (EY &amp; PwC) and an MSc in Business Analytics. I build PostgreSQL data models, ETL pipelines, and production Tableau dashboards, and use read-only AI integrations with Alteryx, Tableau, and data warehouses to automate release checks and data validation.</p>
     <div class="actions">
       <a class="btn btn-primary" href="#case-studies">Read Case Studies</a>
       <a class="btn btn-ghost" href="#experience">View Experience</a>
+      <a class="btn btn-ghost" href="mailto:calvintsai.cy@gmail.com">Email Me</a>
     </div>
   </header>
 
@@ -59,11 +60,11 @@
     </div>
     <div class="stat">
       <div class="n">12m → 5s</div>
-      <div class="l">Live Tableau billing SQL queries tuned with identical output</div>
+      <div class="l">Live Tableau billing SQL queries tuned with row-for-row verified output</div>
     </div>
     <div class="stat">
-      <div class="n">10+ hrs → ~1 hr</div>
-      <div class="l">Hands-on time for full weekly release testing across 17 Tableau views</div>
+      <div class="n">100% in ~1 hr</div>
+      <div class="l">Full 17-view release QA (up from partial 1–2 hr manual checks; ~10+ hrs by hand)</div>
     </div>
     <div class="stat">
       <div class="n">200+</div>
@@ -106,19 +107,18 @@
         <span class="case-link">Read case study →</span>
       </a>
 
-      <a class="case-card wide" href="./projects/trading-server/index.html">
-        <div class="case-meta">Side Project · Systems &amp; Cloud · Interactive Architecture</div>
-        <h3>TradingServer 2.0 — 24/7 Cloud Automation &amp; Data Pipeline Architecture</h3>
-        <p>A production-grade Python distributed automation system engineered from scratch for GCP. Features a custom multi-process watchdog, fail-closed data &amp; cache layer, ~90% external API call reduction (15–30× smaller time-series payloads), daily modular ETL, FastAPI telemetry endpoints, and weekly automated MLOps retraining.</p>
+      <a class="case-card wide" href="./projects/cloud-data-pipeline/index.html">
+        <div class="case-meta">Side Project · Python &amp; GCP Engineering</div>
+        <h3>Cloud Market Data Pipeline</h3>
+        <p>A 24/7 Python automation and data pipeline running on GCP, built as a side project to practice cloud deployment and fault-tolerant API engineering outside my day-to-day BI stack. Includes a process watchdog, fail-closed retry/cache layer, ~90% API call reduction, FastAPI telemetry, and weekly scheduled retraining.</p>
         <div class="tags">
           <span class="tag-pill">Python</span>
           <span class="tag-pill">GCP &amp; Docker</span>
           <span class="tag-pill">FastAPI</span>
-          <span class="tag-pill">Fail-Closed ETL</span>
-          <span class="tag-pill">MLOps / XGBoost</span>
-          <span class="tag-pill">Interactive Demo</span>
+          <span class="tag-pill">ETL &amp; Caching</span>
+          <span class="tag-pill">XGBoost</span>
         </div>
-        <span class="case-link">Explore interactive architecture →</span>
+        <span class="case-link">Explore architecture &amp; notes →</span>
       </a>
     </div>
   </section>
@@ -167,10 +167,10 @@
         <ul>
           <li>Built PostgreSQL data models and core Tableau dashboards for a group-wide performance reporting platform (3 production reports, 17 views); uncovered an upstream classification flaw during UAT that prevented sales commission misreporting.</li>
           <li>Owned weekly releases across all 17 views with automated Python workbook checks, impact analysis, and before/after snapshots; caught <b>559K duplicate rows</b> (2.7% volume overstatement) prior to production release.</li>
-          <li>Rewrote two bottlenecked month-end Alteryx workflows in SQL—cutting runtimes from <b>11.5–16 hours to ~40 minutes</b> and from <b>8+ hours (OOM) to ~6 minutes</b> with identical output; tuned 4 slow live billing queries from <b>12+ minutes to 5 seconds</b>.</li>
+          <li>Rewrote two bottlenecked month-end Alteryx workflows in SQL, cutting runtimes from <b>11.5–16 hours to ~40 minutes</b> and from <b>8+ hours (OOM) to ~6 minutes</b>, verified row-for-row against production; tuned 4 slow live billing queries from <b>12+ minutes to 5 seconds</b>.</li>
           <li>Led a performance study on a shared 2.5M-row Tableau data source (98 workbooks), isolating table layout as ~70% of load latency and ruling out two proposed redesigns with benchmark data.</li>
-          <li>Connected read-only AI to Alteryx Server API, Tableau, and the data warehouse—cutting full release checks from <b>10+ hours to ~1 hour</b> of review, major validations from <b>~4 weeks to 1 week</b>, and monthly reconciliations from <b>~1 day to ~1 hour</b>.</li>
-          <li>Built a searchable lineage catalog covering <b>200+ scheduled Alteryx workflows</b> and a Jira-connected release tracker; used it to trace and recover a missing client CO2 report back to 100% historical accuracy.</li>
+          <li>Connected read-only AI (Claude, MCP) strictly to schema metadata, Alteryx XML, and de-identified outputs—expanding weekly release QA from partial 1–2 hour manual checks to <b>100% coverage across 17 views in ~1 hour</b> (replacing ~10+ hours of manual testing) and cutting major validations from ~4 weeks to 1 week.</li>
+          <li>Built a searchable lineage catalog covering <b>200+ scheduled Alteryx workflows</b> and a Jira-connected release tracker, using it to trace and recover a missing client CO2 report reconciled against historical billing totals.</li>
         </ul>
       </article>
 
@@ -278,7 +278,7 @@
   </section>
 
   <footer>
-    <span>Calvin Tsai · BI Engineer · Taipei</span>
+    <span>Calvin Tsai · BI Engineer · Taipei · <a href="mailto:calvintsai.cy@gmail.com">calvintsai.cy@gmail.com</a></span>
     <span><a href="#top">Back to top ↑</a></span>
   </footer>
 

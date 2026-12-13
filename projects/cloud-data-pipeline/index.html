@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZBGW7M2MY"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-WZBGW7M2MY');
+  </script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Market Data Pipeline · Calvin Tsai</title>
+  <meta name="description" content="A personal Python automation and data pipeline running on GCP, built to practice cloud deployment, rate-limit handling, and fault-tolerant scheduling.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/site.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="../../js/theme.js"></script>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html">← Calvin Tsai</a>
+    <div class="nav-links">
+      <a href="#architecture" data-i18n="nav.arch">Architecture</a>
+      <a href="#cases" data-i18n="nav.cases">Case Studies</a>
+      <a href="#lifecycle" data-i18n="nav.lifecycle" class="hide-sm">24/7 Lifecycle</a>
+      <a href="#stack" data-i18n="nav.stack" class="hide-sm">Tech Stack</a>
+      <div class="lang-toggle" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-btn" data-lang="zh">繁中</button>
+        <button type="button" class="lang-btn active" data-lang="en">EN</button>
+      </div>
+      <button type="button" class="theme-btn" id="theme-toggle">Dark</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" id="top">
+
+  <!-- Hero -->
+  <header>
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow" data-i18n="hero.eyebrow">Side Project · Python Automation &amp; Cloud Pipelines</div>
+        <h1>
+          <span data-i18n="hero.title1">Cloud Market Data Pipeline</span>
+        </h1>
+        <p class="lede" data-i18n="hero.desc">
+          A personal Python automation and data pipeline running on GCP, built to practice cloud deployment, rate-limit handling, and fault-tolerant scheduling outside my day-to-day BI stack (Alteryx/Tableau). Focuses on three practical bottlenecks: cutting excessive API polling, retrying delayed upstream feeds safely, and keeping background workers alive unattended.
+        </p>
+        <div class="actions">
+          <a href="#architecture" class="btn btn-primary" data-i18n="hero.ctaPrimary">Explore System Components</a>
+          <a href="#cases" class="btn btn-ghost" data-i18n="hero.ctaSecondary">Read 4 Engineering Notes</a>
+        </div>
+      </div>
+
+      <div class="spec-card" aria-label="Project Context and Scope">
+        <div class="spec-header">
+          <span data-i18n="ctx.header">Project Context &amp; Scope</span>
+        </div>
+        <div class="spec-body">
+          <div class="spec-row">
+            <span class="spec-k" data-i18n="ctx.k1">Why I built it</span>
+            <span class="spec-v" data-i18n="ctx.v1">Practice Python/GCP ops beyond BI</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-k" data-i18n="ctx.k2">Runtime</span>
+            <span class="spec-v" data-i18n="ctx.v2">Multi-process Python + Watchdog</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-k" data-i18n="ctx.k3">Data safety</span>
+            <span class="spec-v ok" data-i18n="ctx.v3">Fail-closed + 30-min pending retry</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-k" data-i18n="ctx.k4">API traffic</span>
+            <span class="spec-v ok" data-i18n="ctx.v4">~90% fewer calls (incremental cache)</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-k" data-i18n="ctx.k5">Telemetry</span>
+            <span class="spec-v" data-i18n="ctx.v5">FastAPI + Telegram alerts</span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-k" data-i18n="ctx.k6">Hosting</span>
+            <span class="spec-v" data-i18n="ctx.v6">GCP Container (Docker)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats" aria-label="Key project metrics">
+      <div class="stat">
+        <div class="n">~90%</div>
+        <div class="l" data-i18n="kpi.apiLabel">External API Calls &amp; Traffic Cut</div>
+        <div class="kpi-sub" data-i18n="kpi.apiSub">Incremental Cache + Batching + Idle Gate</div>
+      </div>
+      <div class="stat">
+        <div class="n">15–30x</div>
+        <div class="l" data-i18n="kpi.payloadLabel">Time-Series Payload Reduction</div>
+        <div class="kpi-sub" data-i18n="kpi.payloadSub">In-Memory Incremental Merge vs Full Pull</div>
+      </div>
+      <div class="stat">
+        <div class="n">4 Layers</div>
+        <div class="l" data-i18n="kpi.layersLabel">Modular Decoupled Architecture</div>
+        <div class="kpi-sub" data-i18n="kpi.layersSub">Orchestrator / Workers / ETL+MLOps / API</div>
+      </div>
+      <div class="stat">
+        <div class="n">24 / 7</div>
+        <div class="l" data-i18n="kpi.uptimeLabel">Unattended Cloud Operations</div>
+        <div class="kpi-sub" data-i18n="kpi.uptimeSub">Process Watchdog + Automated Recovery</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive System Architecture -->
+  <section id="architecture">
+    <div class="section-head">
+      <h2 data-i18n="arch.title">Layered 24/7 System Architecture</h2>
+      <span class="section-sub" data-i18n="arch.tag">Interactive module inspector</span>
+    </div>
+    <p class="role-summary" data-i18n="arch.desc">
+      Click any module node to inspect its engineering responsibilities, design patterns, fault-tolerance mechanisms, and data flow (proprietary business rules intentionally omitted).
+    </p>
+
+    <div class="arch-workspace">
+      <div class="arch-canvas">
+        <div class="arch-layer">
+          <div class="arch-layer-title">
+            <span data-i18n="arch.layer1">LAYER 1 • Process Watchdog &amp; Master Scheduler</span>
+            <span>ORCHESTRATION</span>
+          </div>
+          <div class="arch-nodes">
+            <button type="button" class="arch-node active" data-node="supervisor">
+              <span class="node-badge badge-cyan">WATCHDOG</span>
+              <div class="node-name" data-i18n="node.supervisor.name">Process Supervisor &amp; Scheduler</div>
+              <div class="node-file">v4_core/bot_supervisor.py</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="arch-connector">▼ <span data-i18n="arch.conn1">Child Process Health / Scheduled Session Refresh / Cron Dispatch</span> ▼</div>
+
+        <div class="arch-layer">
+          <div class="arch-layer-title">
+            <span data-i18n="arch.layer2">LAYER 2 • Real-Time Event &amp; Execution Workers</span>
+            <span>REAL-TIME WORKERS</span>
+          </div>
+          <div class="arch-nodes">
+            <button type="button" class="arch-node" data-node="execWorker">
+              <span class="node-badge badge-emerald">DUAL-FREQ</span>
+              <div class="node-name" data-i18n="node.execWorker.name">Real-Time Execution &amp; Dual-Freq Worker</div>
+              <div class="node-file">v4_core/bots/futures_bot.py &amp; quant_copilot_bot.py</div>
+            </button>
+            <button type="button" class="arch-node" data-node="monitorWorker">
+              <span class="node-badge badge-cyan">ALERT WORKER</span>
+              <div class="node-name" data-i18n="node.monitorWorker.name">State Sync &amp; Alerting Worker</div>
+              <div class="node-file">v4_core/bots/stock_radar_bot.py</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="arch-connector">▲ <span data-i18n="arch.conn2">Incremental Cache / Fail-Closed Gate / Hot-Reload Config</span> ▼</div>
+
+        <div class="arch-layer">
+          <div class="arch-layer-title">
+            <span data-i18n="arch.layer3">LAYER 3 • Fault-Tolerant Data, Daily ETL &amp; MLOps</span>
+            <span>DATA &amp; MLOPS</span>
+          </div>
+          <div class="arch-nodes">
+            <button type="button" class="arch-node" data-node="dataLayer">
+              <span class="node-badge badge-amber">FAIL-CLOSED</span>
+              <div class="node-name" data-i18n="node.dataLayer.name">Fail-Closed Data &amp; Cache Layer</div>
+              <div class="node-file">v4_core/core/ (fetcher &amp; safe_json)</div>
+            </button>
+            <button type="button" class="arch-node" data-node="etl">
+              <span class="node-badge badge-cyan">DAILY ETL</span>
+              <div class="node-name" data-i18n="node.etl.name">Automated Daily ETL &amp; Sync Pipelines</div>
+              <div class="node-file">v4_core/pipelines/00 ~ 04_*.py</div>
+            </button>
+            <button type="button" class="arch-node" data-node="mlops">
+              <span class="node-badge badge-indigo">MLOPS</span>
+              <div class="node-name" data-i18n="node.mlops.name">Automated MLOps &amp; Simulation Engine</div>
+              <div class="node-file">v4_core/research/ &amp; ai_lab/</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="arch-connector">▼ <span data-i18n="arch.conn3">RESTful API / Config Isolation / Container Build</span> ▼</div>
+
+        <div class="arch-layer">
+          <div class="arch-layer-title">
+            <span data-i18n="arch.layer4">LAYER 4 • FastAPI Telemetry &amp; GCP Deployment</span>
+            <span>API &amp; CLOUD OPS</span>
+          </div>
+          <div class="arch-nodes">
+            <button type="button" class="arch-node" data-node="cloudApi">
+              <span class="node-badge badge-indigo">FASTAPI + GCP</span>
+              <div class="node-name" data-i18n="node.cloudApi.name">FastAPI Telemetry &amp; GCP Container</div>
+              <div class="node-file">v4_core/dashboard/app.py &amp; Dockerfile</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector-panel" id="inspectorPanel" aria-live="polite">
+        <div class="inspector-eyebrow" id="inspectorBadge">ARCHITECTURE INSPECTOR</div>
+        <h3 class="inspector-title" id="inspectorTitle"></h3>
+        <div class="inspector-path" id="inspectorPath"></div>
+        <p class="inspector-summary" id="inspectorSummary"></p>
+        <ul class="inspector-list" id="inspectorBullets"></ul>
+        <div class="tag-row" id="inspectorTags"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Engineering Case Studies -->
+  <section id="cases">
+    <div class="section-head">
+      <h2 data-i18n="cases.title">4 Production Engineering Challenges &amp; Solutions</h2>
+      <span class="section-sub" data-i18n="cases.tag">STAR engineering notes</span>
+    </div>
+    <p class="role-summary" data-i18n="cases.desc">
+      Structured in STAR format, highlighting real bottlenecks solved in cloud production: API rate limits, unstable upstream data, latency-vs-cost decoupling, and scheduled automation.
+    </p>
+
+    <div class="cases-grid" id="casesGrid"></div>
+  </section>
+
+  <!-- 24/7 Operational Lifecycle -->
+  <section id="lifecycle">
+    <div class="section-head">
+      <h2 data-i18n="life.title">24/7 Automated Operational Lifecycle</h2>
+      <span class="section-sub" data-i18n="life.tag">Calendar-aware scheduling</span>
+    </div>
+    <p class="role-summary" data-i18n="life.desc">
+      Calendar-aware runtime orchestration: full weekday session refresh, real-time monitoring, and post-market ETL; Saturday automated MLOps; Sunday zero-API idle sleep.
+    </p>
+
+    <div class="schedule-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-sched="weekday" data-i18n="life.tabWeekday">Mon–Fri (Active Ops)</button>
+      <button type="button" class="tab-btn" data-sched="saturday" data-i18n="life.tabSat">Saturday (MLOps)</button>
+      <button type="button" class="tab-btn" data-sched="sunday" data-i18n="life.tabSun">Sunday (Zero-API Idle)</button>
+    </div>
+
+    <div class="schedule-grid" id="scheduleGrid"></div>
+  </section>
+
+  <!-- Tech Stack -->
+  <section id="stack">
+    <div class="section-head">
+      <h2 data-i18n="stack.title">Technology Stack &amp; Engineering Practices</h2>
+      <span class="section-sub" data-i18n="stack.tag">Tools &amp; libraries</span>
+    </div>
+
+    <div class="stack-grid">
+      <div class="stack-card">
+        <h4>BACKEND &amp; RUNTIME</h4>
+        <div class="tag-row">
+          <span class="pill">Python 3.10+</span>
+          <span class="pill">FastAPI</span>
+          <span class="pill">Multi-Process Watchdog</span>
+          <span class="pill">RESTful API</span>
+          <span class="pill">Telegram Long Polling</span>
+        </div>
+      </div>
+      <div class="stack-card">
+        <h4>DATA &amp; PERFORMANCE</h4>
+        <div class="tag-row">
+          <span class="pill">Pandas / NumPy</span>
+          <span class="pill">Parquet / Incremental Cache</span>
+          <span class="pill">Batch API Polling</span>
+          <span class="pill">Atomic JSON I/O</span>
+        </div>
+      </div>
+      <div class="stack-card">
+        <h4>MLOPS &amp; PIPELINES</h4>
+        <div class="tag-row">
+          <span class="pill">XGBoost</span>
+          <span class="pill">Automated Retraining</span>
+          <span class="pill">Data Leakage Guard</span>
+          <span class="pill">ETL Scheduling</span>
+        </div>
+      </div>
+      <div class="stack-card">
+        <h4>CLOUD &amp; DEPLOYMENT</h4>
+        <div class="tag-row">
+          <span class="pill">Google Cloud (GCP)</span>
+          <span class="pill">Docker</span>
+          <span class="pill">Google Sheets API</span>
+          <span class="pill">Scheduled Cron / Watchdog</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Calvin Tsai · Cloud Market Data Pipeline · <a href="../../index.html">← Back to Portfolio</a></span>
+    <span><a href="#top">Back to top ↑</a></span>
+  </footer>
+
+</main>
+
+<script src="./app.js"></script>
+</body>
+</html>
