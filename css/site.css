@@ -341,6 +341,10 @@ code {
   color: inherit;
 }
 
+.case-card.wide {
+  grid-column: 1 / -1;
+}
+
 .case-meta {
   font-size: 12px;
   font-weight: 600;
