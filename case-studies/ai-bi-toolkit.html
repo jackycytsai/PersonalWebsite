@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZBGW7M2MY"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-WZBGW7M2MY');
+  </script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-Assisted BI Analysis &amp; Validation Toolkit · Calvin Tsai</title>
+  <meta name="description" content="A modular read-only toolkit connecting AI to Alteryx Server, PostgreSQL, and Tableau Cloud for 200+ workflow lineage tracking, release validation, and SQL tuning.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/site.css">
+  <script src="../js/theme.js"></script>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner narrow">
+    <a class="brand" href="../index.html">← Calvin Tsai</a>
+    <div class="nav-links">
+      <a href="./release-validation.html" class="hide-sm">Next: Release Validation →</a>
+      <button type="button" class="theme-btn" id="theme-toggle">Dark</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap narrow">
+
+<header>
+  <div class="eyebrow">Case study · AI-assisted BI engineering</div>
+  <h1>AI-Assisted BI Analysis &amp; Validation Toolkit</h1>
+  <p class="lede">A modular set of read-only tools that lets AI inspect actual ETL workflows, data warehouse tables, and Tableau workbooks—instead of guessing. Results include catching 559K duplicate rows before production release, cutting billing SQL from 762s to 5s, and mapping lineage across 200+ scheduled workflows.</p>
+  <div class="meta">
+    <div><b>Role</b>Designer &amp; builder (end-to-end)</div>
+    <div><b>Systems</b>Alteryx Server, PostgreSQL Lakehouse, Tableau Cloud</div>
+    <div><b>Tools</b>Python, SQL, REST APIs, Claude Code, MCP, Jira</div>
+    <div><b>Year</b>2026</div>
+  </div>
+  <p class="note">All examples are de-identified while preserving real technical figures.</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="n">559K</div><div class="l">Duplicate rows blocked before production go-live</div></div>
+  <div class="stat"><div class="n">762s → 5s</div><div class="l">Billing SQL runtime reduced with identical row-level output</div></div>
+  <div class="stat"><div class="n">200+</div><div class="l">Alteryx workflows indexed in a searchable lineage catalog</div></div>
+</div>
+
+<h2>Overview &amp; Architecture</h2>
+<p>Tasks enter from Jira tickets or reporting questions. The AI assistant invokes only the modules needed for that task. Every module connects strictly read-only to its own system, and verified findings are saved into structured knowledge notes for reuse in future sessions.</p>
+
+<div class="diagram-box" role="img" aria-label="Toolkit architecture: four modular components connecting read-only to Alteryx Server, PostgreSQL Lakehouse, and Tableau Cloud">
+  <svg viewBox="0 0 820 410" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted)"/>
+      </marker>
+    </defs>
+
+    <!-- Row 1: Task -> Workflow Skill -> AI Assistant <- Knowledge Notes -->
+    <rect x="16" y="18" width="160" height="68" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="96" y="46" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Task</text>
+    <text x="96" y="66" text-anchor="middle" font-size="11.5" fill="var(--muted)">Jira tickets &amp; data questions</text>
+
+    <line x1="176" y1="52" x2="206" y2="52" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+    <rect x="210" y="18" width="180" height="68" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="300" y="46" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Workflow Skill</text>
+    <text x="300" y="66" text-anchor="middle" font-size="11.5" fill="var(--muted)">Standardized release QA steps</text>
+
+    <line x1="390" y1="52" x2="420" y2="52" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+    <rect x="424" y="18" width="176" height="68" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+    <text x="512" y="46" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent)">AI Assistant</text>
+    <text x="512" y="66" text-anchor="middle" font-size="11.5" fill="var(--ink)">Claude Code</text>
+
+    <line x1="630" y1="52" x2="604" y2="52" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+    <rect x="634" y="18" width="170" height="68" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="719" y="46" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Knowledge Notes</text>
+    <text x="719" y="66" text-anchor="middle" font-size="11.5" fill="var(--muted)">~40 notes reused across chats</text>
+
+    <!-- Connector from AI Assistant to 3 Modules -->
+    <line x1="512" y1="86" x2="512" y2="112" stroke="var(--muted)" stroke-width="1.4"/>
+    <line x1="142" y1="112" x2="678" y2="112" stroke="var(--muted)" stroke-width="1.4"/>
+    <line x1="142" y1="112" x2="142" y2="134" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow)"/>
+    <line x1="410" y1="112" x2="410" y2="134" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow)"/>
+    <line x1="678" y1="112" x2="678" y2="134" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow)"/>
+
+    <!-- Row 2: 3 Modules -->
+    <rect x="16" y="138" width="252" height="84" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="142" y="164" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Alteryx Module</text>
+    <text x="142" y="184" text-anchor="middle" font-size="11.5" fill="var(--muted)">REST API download &amp; XML parsing</text>
+    <text x="142" y="202" text-anchor="middle" font-size="11.5" fill="var(--muted)">Lineage catalog &amp; monitor panel</text>
+
+    <rect x="284" y="138" width="252" height="84" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="410" y="164" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">DB Validation Module</text>
+    <text x="410" y="184" text-anchor="middle" font-size="11.5" fill="var(--muted)">Enforced read-only connection layer</text>
+    <text x="410" y="202" text-anchor="middle" font-size="11.5" fill="var(--muted)">YAML-driven UAT vs. PRD diffing</text>
+
+    <rect x="552" y="138" width="252" height="84" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="678" y="164" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Tableau Module</text>
+    <text x="678" y="184" text-anchor="middle" font-size="11.5" fill="var(--muted)">VizQL Data Service reconciliation</text>
+    <text x="678" y="202" text-anchor="middle" font-size="11.5" fill="var(--muted)">Workbook XML &amp; load-time checks</text>
+
+    <!-- Read-only Arrows -->
+    <line x1="142" y1="222" x2="142" y2="262" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow)"/>
+    <text x="150" y="247" font-size="11" fill="var(--muted)">Read-only</text>
+
+    <line x1="410" y1="222" x2="410" y2="262" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow)"/>
+    <text x="418" y="247" font-size="11" fill="var(--muted)">Read-only</text>
+
+    <line x1="678" y1="222" x2="678" y2="262" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arrow)"/>
+    <text x="686" y="247" font-size="11" fill="var(--muted)">Read-only</text>
+
+    <!-- Row 3: 3 Systems -->
+    <rect x="16" y="266" width="252" height="66" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="142" y="294" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Alteryx Server</text>
+    <text x="142" y="314" text-anchor="middle" font-size="11.5" fill="var(--muted)">200+ scheduled workflows</text>
+
+    <rect x="284" y="266" width="252" height="66" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="410" y="294" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">PostgreSQL Lakehouse</text>
+    <text x="410" y="314" text-anchor="middle" font-size="11.5" fill="var(--muted)">Separate UAT &amp; PRD configs</text>
+
+    <rect x="552" y="266" width="252" height="66" rx="10" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+    <text x="678" y="294" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Tableau Cloud</text>
+    <text x="678" y="314" text-anchor="middle" font-size="11.5" fill="var(--muted)">Workbooks &amp; published data sources</text>
+
+    <!-- Shared Principles Banner -->
+    <rect x="16" y="352" width="788" height="44" rx="10" fill="var(--code)" stroke="var(--line)" stroke-width="1.2"/>
+    <text x="410" y="379" text-anchor="middle" font-size="12.5" font-weight="500" fill="var(--ink)">Shared Principles: Strictly Read-Only · Credentials Stay Local · Human Approval Before External Actions</text>
+  </svg>
+  <p class="diagram-caption">Four independent modules composed per task, connecting read-only across three BI systems.</p>
+</div>
+
+<h2>Background</h2>
+<p>Every day, a BI team has to answer two core questions: <i>"Why does this number look wrong?"</i> and <i>"Will this change break any downstream reports?"</i> The answers are scattered across three separate systems:</p>
+<ul>
+  <li><b>ETL (Alteryx Server):</b> 200+ scheduled workflows with logic buried inside individual workflow files and no central catalog.</li>
+  <li><b>Data Warehouse (PostgreSQL Lakehouse):</b> UAT and PRD data are naturally out of sync, so a row-count difference does not automatically mean a bug.</li>
+  <li><b>Reporting (Tableau Cloud):</b> Calculated fields, LOD expressions, filters, and permissions live inside workbook XML and published data sources.</li>
+</ul>
+<p>Asking a generic AI directly does not help—it cannot see company infrastructure and can only guess. This toolkit turns the configuration and data of all three systems into verifiable sources for AI, backed by fixed workflows so every claim traces back to an actual query.</p>
+
+<h2>Modules</h2>
+
+<div class="module-grid">
+  <div class="module-card">
+    <h3>1. Alteryx Module — Making Workflows Searchable</h3>
+    <ul>
+      <li><b>Download:</b> Uses OAuth2 against the Alteryx Server REST API to pull workflow packages locally without touching production schedules.</li>
+      <li><b>Parse:</b> Reads <code>.yxmd</code> XML to extract every tool's SQL, connections, join keys, and outputs. One script inspects a single workflow in depth; another expands all 200+ schedules into a full lineage index (which runner calls which child workflow, which tables are read/written, which Tableau data source is refreshed, and who receives emails).</li>
+      <li><b>Catalog:</b> Generates a single self-contained HTML file with embedded data so teammates can look up upstream and downstream dependencies by table name—no API key required.</li>
+      <li><b>Monitoring:</b> Local status dashboard (bound strictly to <code>127.0.0.1</code>, credentials never sent to the browser) showing schedule health, failure classification (new / intermittent / chronic), and long-running alerts, paired with server-side Teams notifications.</li>
+    </ul>
+  </div>
+
+  <div class="module-card">
+    <h3>2. DB Validation Module — Every Number Backed by a Query</h3>
+    <ul>
+      <li><b>Safe connection layer:</b> All queries pass through one wrapper that enforces read-only sessions, per-query statement timeouts, a 5-second lock-wait abort, and hostname validation requiring <code>prd</code> or <code>uat</code>. UAT and PRD use strictly separate config files.</li>
+      <li><b>Object diffing:</b> Compares UAT and PRD procedure and view definitions, flagging dependency mismatches that most frequently cause double-counting or dropped records.</li>
+      <li><b>Config-driven comparison:</b> Each ticket uses a YAML spec defining baseline data, new filter conditions (calculating a step-by-step "waterfall" of row impact), grouping dimensions, quality checks, and post-release acceptance criteria—producing an Excel diff report without changing code.</li>
+    </ul>
+  </div>
+
+  <div class="module-card">
+    <h3>3. Tableau Module — Report-Layer Reconciliation</h3>
+    <ul>
+      <li>Queries published data sources via MCP connectors (VizQL Data Service) to reconcile report totals directly against the data warehouse.</li>
+      <li>Downloads and parses workbook XML to identify performance bottlenecks in calculated fields, LODs, and filters, and maps which sheets rely on which data sources.</li>
+      <li>Measures real dashboard load times in the browser rather than relying on inaccurate screenshot API timings.</li>
+    </ul>
+  </div>
+
+  <div class="module-card">
+    <h3>4. Workflow Module — Release Validation Skill</h3>
+    <p>Runs a consistent end-to-end checklist per ticket: read Jira → object diff → author YAML → pre-release snapshot &amp; report → Tableau reconciliation → Jira comment → update release card → post-release sign-off.</p>
+    <p style="margin-bottom:0">A live release card pinned at the top of the Jira description tracks current status, five release stages, deployment notes (source, objects, run order, acceptance criteria), and check history—giving DE, BI, and business stakeholders one shared view.</p>
+  </div>
+
+  <div class="module-card">
+    <h3>5. Knowledge Notes — Institutional Memory</h3>
+    <p style="margin-bottom:0">Verified findings, data sources, and edge-case pitfalls are recorded as structured notes (one topic per note, capturing both <i>why</i> and <i>how to apply</i>) and loaded automatically at the start of future sessions. Roughly 40 notes accumulated over six months.</p>
+  </div>
+</div>
+
+<h2>Modular Composition by Task</h2>
+<p>Instead of building one monolithic platform, independent modules are combined to fit each task:</p>
+
+<div class="tablewrap">
+<table>
+  <thead>
+    <tr>
+      <th>Task</th>
+      <th>Alteryx</th>
+      <th>DB Validation</th>
+      <th>Tableau</th>
+      <th>Workflow Skill</th>
+      <th>Knowledge Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><b>DE Release Validation</b></td><td></td><td>✓</td><td>✓ Row reconciliation</td><td>✓ Core flow</td><td>✓</td></tr>
+    <tr><td><b>Report Number Mismatch</b></td><td>✓ Trace upstream</td><td>✓ Inspect source</td><td>✓ Check calculations</td><td></td><td>✓</td></tr>
+    <tr><td><b>Alteryx Failure / Missing Orders</b></td><td>✓ Monitor + lineage</td><td>✓ Validate fix</td><td></td><td></td><td>✓</td></tr>
+    <tr><td><b>Table Impact Assessment</b></td><td>✓ Reverse lookup</td><td></td><td>✓ Data source list</td><td></td><td></td></tr>
+    <tr><td><b>Dashboard Performance Study</b></td><td></td><td>✓ Pre-agg drafts</td><td>✓ Parse + benchmark</td><td></td><td>✓</td></tr>
+    <tr><td><b>SQL Performance Tuning</b></td><td></td><td>✓ Execution plans</td><td></td><td></td><td>✓ Past pitfalls</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Three Real Cases</h2>
+
+<div class="story">
+  <span class="tag warn">Pre-release catch</span><span class="tag ok">559K rows blocked</span>
+  <h3>1. Stopping 559K duplicate rows before production</h3>
+  <dl class="kv">
+    <dt>Problem</dt><dd>The data engineering team planned to merge "unbilled shipments" into a core fact table, with an estimated impact of ~70K rows.</dd>
+    <dt>Approach</dt><dd>Object diffing revealed that a downstream view read from both the old and new tables—while the new table already contained the old records. A YAML spec defined duplicate keys and captured paired UAT and PRD snapshots.</dd>
+    <dt>Outcome</dt><dd>UAT showed <b>559K extra rows</b> (2.7% volume overstatement, 8× the estimate). Root cause: a flag indicating whether a shipment occurred after the new system cutover was calculated but never applied as a filter, letting 97.5% legacy records leak in. Blocked prior to production release.</dd>
+  </dl>
+</div>
+
+<div class="story">
+  <span class="tag info">Data lineage</span><span class="tag ok">100% accuracy restored</span>
+  <h3>2. Recovering a missing client CO2 report</h3>
+  <dl class="kv">
+    <dt>Problem</dt><dd>A client reported that their October CO2 report only contained a few days of data (15 shipments instead of the usual 75–145 per month).</dd>
+    <dt>Approach</dt><dd>Used the lineage index to trace the workflow's intermediate file back to its upstream producer schedule, discovering that the upstream schedule had been retired in early October—and the downstream inner join silently dropped unmatched shipments.</dd>
+    <dt>Outcome</dt><dd>Rewired the workflow to the data warehouse, verified <b>100% row-by-row historical agreement</b> against the legacy source, and republished October with all 102 shipments restored.</dd>
+  </dl>
+</div>
+
+<div class="story">
+  <span class="tag info">SQL tuning</span><span class="tag ok">762s → 5s</span>
+  <h3>3. Cutting live billing SQL from 12+ minutes to 5 seconds</h3>
+  <dl class="kv">
+    <dt>Problem</dt><dd>Billing report SQL queries took over 10 minutes, making them unusable for live Tableau connections.</dd>
+    <dt>Approach</dt><dd>Execution plan analysis showed a range CTE misestimated as 1 row (actually ~10K rows), causing an aggregate to recompute repeatedly inside a nested loop. Rewrote with <code>LATERAL</code> joins and moved conditions into aggregate <code>FILTER</code> clauses to avoid index traps.</dd>
+    <dt>Outcome</dt><dd>Four queries dropped from <b>762s → 5s</b>, <b>76s → 2s</b>, and <b>46s → 5s</b> with identical row-level output. The optimizer patterns were captured in knowledge notes and reused on subsequent queries.</dd>
+  </dl>
+</div>
+
+<h2>Risk Controls &amp; Lessons from Silent Failures</h2>
+
+<h3>Design Principles</h3>
+<ul>
+  <li><b>Strictly read-only:</b> Read-only database accounts reinforced by a read-only connection wrapper; production workflows are never modified directly—only local copies are analyzed.</li>
+  <li><b>Credentials stay local:</b> Stored exclusively in local config files, never committed to code, printed to logs, or exposed to the browser.</li>
+  <li><b>Human approval for external actions:</b> Jira comments, Teams alerts, and Tableau site changes are always reviewed in draft before execution.</li>
+  <li><b>No unverified numbers:</b> Every metric in a report must trace back to a recorded snapshot or executed query.</li>
+</ul>
+
+<h3>Silent Failure Lessons (No Error Raised, Wrong Result)</h3>
+<ul>
+  <li><b>Both environments pointing to the same database:</b> Appending UAT config after PRD config once caused duplicate keys to overwrite silently, connecting both sides to UAT with zero error. Fixed by enforcing one config file per environment plus hostname assertions.</li>
+  <li><b>Non-unique grouping keys:</b> Produces row fan-out during comparisons, creating false diffs.</li>
+  <li><b>Zero-baseline metrics:</b> Percentage thresholds cannot catch a jump from <code>0</code> to <code>N</code>; absolute-value thresholds are required alongside percentages.</li>
+  <li><b>"Migrated accurately" ≠ "Source is accurate":</b> A release once passed every technical check with a 98.8% fill rate—only because placeholder strings (e.g. <code>NIL</code>) were counted as populated (true populated rate was ~38%, and ~1.5% had never synced from the source system). Validation now separates true values, placeholders, and nulls, and cross-checks against source UI screens.</li>
+  <li><b>AI hypotheses are not conclusions:</b> AI once attributed zero-cost records to an operational issue when the true cause was a procedure overwrite. Tickets now separate observed evidence and metrics from human-verified root cause.</li>
+</ul>
+
+<h2>Role &amp; Tech Stack</h2>
+<p><b>Role:</b> Solo designer and builder (2026). I defined the problem scope, module boundaries, and safety guardrails, and owned every engineering decision and sign-off. AI executed queries, parsed metadata, and drafted reports under human review.</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Layer</th><th>Technologies</th></tr></thead>
+  <tbody>
+    <tr><td><b>ETL</b></td><td>Alteryx Server REST API (OAuth2), workflow XML parsing, PowerShell monitoring scripts</td></tr>
+    <tr><td><b>Data Warehouse</b></td><td>PostgreSQL (execution plan analysis), Python (psycopg2, pandas, YAML, openpyxl)</td></tr>
+    <tr><td><b>Reporting</b></td><td>Tableau Cloud: VizQL Data Service, workbook XML, REST API, Extensions API</td></tr>
+    <tr><td><b>AI Integration</b></td><td>Claude Code, MCP connectors (Tableau, Atlassian), custom skills, structured knowledge notes</td></tr>
+    <tr><td><b>Collaboration</b></td><td>Jira release cards, Excel diff reports, shareable standalone HTML lineage catalog</td></tr>
+  </tbody>
+</table>
+</div>
+
+<footer>
+  <span>Calvin Tsai · BI Engineer · Taipei</span>
+  <span><a href="../index.html">← Back to Portfolio</a> · <a href="./release-validation.html">Release Validation →</a></span>
+</footer>
+
+</main>
+</body>
+</html>

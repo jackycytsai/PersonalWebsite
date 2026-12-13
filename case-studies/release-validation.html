@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WZBGW7M2MY"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-WZBGW7M2MY');
+  </script>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Release Validation Case Study · Calvin Tsai</title>
+  <meta name="description" content="A 12-step weekly release QA process with automated Python XML checks and AI-run testing across 3 production Tableau reports and 17 views.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/site.css">
+  <script src="../js/theme.js"></script>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner narrow">
+    <a class="brand" href="../index.html">← Calvin Tsai</a>
+    <div class="nav-links">
+      <a href="./ai-bi-toolkit.html" class="hide-sm">Next: AI BI Toolkit →</a>
+      <button type="button" class="theme-btn" id="theme-toggle">Dark</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap narrow">
+
+<header>
+  <div class="eyebrow">Case study · BI engineering</div>
+  <h1>Release validation for a multi-report Tableau platform</h1>
+  <p class="lede">A 12-step release process with automated checks and AI-run testing. Each release now gets a full test of every view, work that would take more than 10 hours by hand, for about an hour of my time. Every bug found becomes a rule, so the same problem does not ship twice.</p>
+  <div class="meta">
+    <div><b>Role</b>BI Engineer, developer and maintainer of the platform</div>
+    <div><b>Platform</b>Tableau Cloud, published data source on a data warehouse</div>
+    <div><b>Tools</b>Tableau, Python, SQL, Jira, Claude</div>
+    <div><b>Year</b>2026</div>
+  </div>
+  <p class="note">Company, report and customer names are removed. Figures shown are from real releases, generalized where needed.</p>
+</header>
+
+<h2>Context</h2>
+<p>The platform is a group-wide performance reporting tool used by management, sales and finance. It has three production reports with 17 views, all built from one shared workbook and one published data source that refreshes daily. Releases go out roughly every week.</p>
+<p>I develop and maintain the platform and publish every release to production, so every release passes through me. Early on, the checks were manual and depended on memory. That worked until it didn't.</p>
+
+<h2>Why this was needed</h2>
+<p>The platform had just gone live. Users sent feedback every week, and each release bundled several fixes and requests. With that volume, two things kept happening:</p>
+<ul>
+  <li><b>Requests slipped through.</b> When a release carried many changes, one could be missed or only half done.</li>
+  <li><b>Old bugs came back.</b> A problem fixed in one release could quietly return in a later one, because nobody was checking it anymore.</li>
+</ul>
+<p>Validation at the time was manual. It took one to two hours per release and only covered the new features, with simple checks. Clicking through every view and filter by hand would have taken more than 10 hours, which was not realistic every week. So everything else in the reports went untested, and that was where the regressions and small breakages lived.</p>
+
+<h3>What made it hard</h3>
+<p>Comparing "before" and "after" sounds simple. In practice, a few things made it unreliable:</p>
+<ul>
+  <li><b>Numbers change every day.</b> The data refreshes daily and default periods move with the date, so yesterday's numbers are not a valid baseline.</li>
+  <li><b>A workbook diff misses half the picture.</b> Changes to the published data source do not show up in the workbook file at all.</li>
+  <li><b>Each report has its own defaults.</b> Three publish files come from one workbook, each with different parameter defaults. A wrong default looks like a data problem.</li>
+  <li><b>Broken things can look fine.</b> A filter can appear on the dashboard, accept input and still filter nothing.</li>
+  <li><b>Test values get saved by accident.</b> A customer code typed during testing can end up as the default for every user.</li>
+</ul>
+
+<h2>The process</h2>
+<p>I split each release into three phases. Every step has a defined output, so anyone can see what was checked and what was not.</p>
+
+<div class="phases">
+  <div class="phase">
+    <h4>Before release</h4>
+    <ol start="0">
+      <li>Save test version and run save-state scan</li>
+      <li>Scope: list where each change lives (workbook, data source or user manual)</li>
+      <li>Diff against the last published files</li>
+      <li>Impact analysis</li>
+      <li>Static checks</li>
+      <li>Functional tests on the test site</li>
+      <li>Regression tests</li>
+      <li>Snapshot production with fixed parameters</li>
+      <li>Go / no-go report</li>
+    </ol>
+  </div>
+  <div class="phase">
+    <h4>Release</h4>
+    <ol>
+      <li>Write release notes</li>
+      <li>Generate three publish files from one source with a script</li>
+      <li>Consistency check on the publish files</li>
+      <li>Publish data source first, then workbooks</li>
+      <li>Archive the published version</li>
+    </ol>
+  </div>
+  <div class="phase">
+    <h4>After release</h4>
+    <ol start="9">
+      <li>Snapshot again with the same parameters and compare</li>
+      <li>Check views, defaults and URLs; rerun regression in production</li>
+      <li>Record in Jira, release notes and team channel</li>
+      <li>Feedback: each bug becomes a test case or a rule</li>
+    </ol>
+    <div class="loop">Step 12 feeds back into steps 4 and 6.</div>
+  </div>
+</div>
+
+<h3>Comparing numbers when the numbers keep moving</h3>
+<p>Two ideas made before/after comparisons trustworthy:</p>
+<ul>
+  <li><b>Same-day snapshots with explicit parameters.</b> Right before publishing, I pull every production view with fixed parameters (not the defaults) and record the actual date range. After publishing, I pull them again the same way. Views outside the impact scope must match exactly; any difference inside the scope must be explained by the change.</li>
+  <li><b>Rules instead of fixed answers.</b> Regression tests check properties that hold on any date: a Top N list is strictly descending by the ranking measure, Top N plus "Other" equals the total, and an independent ranking calculated from the data source matches the order on screen.</li>
+</ul>
+
+<h3>Managing a moving target</h3>
+<p>The platform changes every week, so the process also tracks what is still open, not just what shipped:</p>
+<ul>
+  <li><b>An issue log is updated every release</b> with what was fixed and what was newly found, so open issues carry over instead of getting lost.</li>
+  <li><b>Every published version is archived</b> and becomes the baseline for the next release, so each diff shows exactly what changed since users last saw it.</li>
+  <li><b>Every fixed bug becomes a check.</b> It is added as a regression test or a static rule and runs again on every release after that.</li>
+  <li><b>Small fixes can go live early</b> without an announcement. They are tracked as pending items and announced together with the next full release.</li>
+  <li><b>Unfinished work gets its own follow-up ticket</b>, so it does not hold up a release or fall off the list.</li>
+</ul>
+
+<h2>Automated checks</h2>
+<p>I wrote Python scripts that read the workbook XML and run three groups of checks. A "problem" from any of them blocks the release.</p>
+
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Group</th><th>What it catches</th><th>Example rule</th></tr></thead>
+  <tbody>
+    <tr><td><b>Logic</b><br>5 rules</td><td>Calculation mistakes that produce wrong numbers without any error</td><td>A CASE statement cannot repeat the same WHEN condition. Every branch of the sort field must be limited to the current period.</td></tr>
+    <tr><td><b>Save state</b><br>6 rules</td><td>Things left behind while developing</td><td>Published filters cannot keep a single typed-in value. Relative date filters must match the documented range. Every filter card must be used by at least one worksheet.</td></tr>
+    <tr><td><b>Publish files</b><br>4 rules</td><td>Mismatches between the three files that actually get published</td><td>Each file must be identical to the source except for its parameter defaults, and those defaults must match the reference table.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Impact analysis</h3>
+<p>A separate script traces a changed calculated field downstream until it reaches a published dashboard, and flags whether the field is used for sorting. The output is an impact table attached to every release.</p>
+<div class="flow"><span>Changed field</span><i>→</i><span>Calculations that use it</span><i>→</i><span>Worksheets</span><i>→</i><span>Production dashboards</span></div>
+<p>The first time I ran the save-state scan, it found five sheets with a leftover customer filter, a detail page whose date filter had been saved as three quarters (which made Tableau Desktop hang), and an unused data source. All were fixed before that release went out.</p>
+
+<h2>Three stories from real releases</h2>
+
+<div class="story">
+  <span class="tag warn">Bug found</span><span class="tag ok">New rule added</span>
+  <h3>1. The filter that did nothing</h3>
+  <dl class="kv">
+    <dt>What happened</dt><dd>On a shipment detail page, typing a shipment number into the filter had no effect. The table still showed everything, with no error.</dd>
+    <dt>Why</dt><dd>The filter card sat on the dashboard, but the worksheet underneath had no filter on that field. Tableau stores the card and the worksheet filter separately, so one can exist without the other. Because the card shows all values when its input is empty, it looked like the search simply "didn't react".</dd>
+    <dt>What I did</dt><dd>Added the filter to the worksheet as a context filter, matching a sister page that worked. Checked every earlier version and found the issue had been there for several releases.</dd>
+    <dt>What changed</dt><dd>A new save-state rule: every filter card must map to at least one worksheet filter. A new regression test: type a real shipment number on screen and confirm the table narrows to it. I also learned that URL or API filters cannot stand in for this test, because they filter the data even when the card is broken.</dd>
+  </dl>
+</div>
+
+<div class="story">
+  <span class="tag info">Performance</span><span class="tag ok">Numbers unchanged</span>
+  <h3>2. A faster page with the same numbers</h3>
+  <p>A detail page loaded about 13 MB by default and users said it was slow. I changed its date filter to a context filter and measured both versions in the same time window, alternating runs so neither side got the quieter server.</p>
+  <div class="compare">
+    <div><div class="big">21.2 s</div>Median load, before (7 runs)</div>
+    <div><div class="big">19.0 s</div>Median load, after (7 runs), with less variation</div>
+  </div>
+  <p>A context filter can change the result of FIXED LOD calculations, and about 17% of shipments in the default window had rows outside it. So speed alone was not enough. I compared 14 days of data for one station between the archived pre-change version and the new one: <b>10,670 rows on each side, identical file hash</b>. The report lists what was not covered (other stations, other filter settings, longer ranges) so the risk is visible.</p>
+</div>
+
+<div class="story">
+  <span class="tag warn">Mistake caught</span><span class="tag ok">Process fixed</span>
+  <h3>3. Checking the check</h3>
+  <p>After one release I compared the test version with production and they matched. Then I realized production had already been updated, so both sides were the new version and the match proved nothing. I redid the comparison against the archived pre-change version, corrected the Jira record and added a rule to the process: before any comparison, confirm which side is old and which is new.</p>
+  <p>A similar lesson came from an earlier release, where a new field was added to the workbook but not to the published data source. The workbook diff could not show it. Since then, the first step of every release labels where each change lives, and data source changes get their own checks.</p>
+</div>
+
+<h2>How AI fits in</h2>
+<p>I connected Claude to Tableau Cloud and the data warehouse. It reads view data and data source metadata, runs the scripts, drives the browser for on-screen tests and drafts the validation report. I decide the scope, review every result, make the go/no-go call and do the publishing myself. Anything posted to Jira or the team channel is reviewed by me first.</p>
+<p>This lets one person run a process that would otherwise need a small team, without handing over the judgment.</p>
+
+<h2>What improved</h2>
+<div class="stats">
+  <div class="stat"><div class="n">10+ hrs</div><div class="l">Full manual test of every view, now run by AI each release</div></div>
+  <div class="stat"><div class="n">~1 hr</div><div class="l">My hands-on time per release, supervising and reviewing</div></div>
+  <div class="stat"><div class="n">17 / 17</div><div class="l">Views tested every release, up from new features only</div></div>
+</div>
+<div class="tablewrap">
+<table>
+  <thead><tr><th></th><th>Before</th><th>Now</th></tr></thead>
+  <tbody>
+    <tr><td><b>Coverage</b></td><td>New features only</td><td>All 3 reports and 17 views, every release</td></tr>
+    <tr><td><b>Depth</b></td><td>Simple manual checks</td><td>Static checks, on-screen tests, regression tests and before/after snapshots</td></tr>
+    <tr><td><b>Repeat bugs</b></td><td>Fixed bugs could return unnoticed</td><td>Every fixed bug becomes a regression test or a rule that runs on each release</td></tr>
+    <tr><td><b>Time</b></td><td>1 to 2 hours to check new features by hand. Testing every view this way would take more than 10 hours, so it was never done.</td><td>AI runs the full test, which takes a similar amount of time, but my hands-on time is about 1 hour: checking in on progress and reviewing the result of each stage</td></tr>
+  </tbody>
+</table>
+</div>
+<ul>
+  <li><b>Small breakages get caught.</b> Because every view is scanned in detail, the process finds problems nobody reported yet, such as a dashboard action that no longer links to its target, or a filter that accepts input but filters nothing (story 1).</li>
+  <li><b>Problems stop before users see them.</b> The first save-state scan alone caught a leftover customer filter on five sheets, a date filter that froze Tableau Desktop and an unused data source, all before publishing.</li>
+  <li><b>Every release is traceable.</b> Each one has an impact table, a snapshot comparison and a rollback path in Jira, plus release notes inside each report that tell users what changed.</li>
+</ul>
+
+<h2>What I learned</h2>
+<ul>
+  <li><b>A check is only as good as its baseline.</b> Most of my mistakes were comparing the wrong two things, not missing a test.</li>
+  <li><b>"Looks right" is not a test.</b> Settings, menus and screenshots can all look correct while the data says otherwise. I trust the data over the screen.</li>
+  <li><b>Write the lesson down where the next release will see it.</b> A rule in a script is remembered; a lesson in a chat is not.</li>
+</ul>
+
+<footer>
+  <span>Calvin Tsai · BI Engineer · Taipei</span>
+  <span><a href="../index.html">← Back to Portfolio</a> · <a href="./ai-bi-toolkit.html">AI BI Toolkit →</a></span>
+</footer>
+
+</main>
+</body>
+</html>
