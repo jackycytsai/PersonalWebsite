@@ -138,7 +138,7 @@
             <button type="button" class="arch-node active" data-node="supervisor">
               <span class="node-badge badge-cyan">WATCHDOG</span>
               <div class="node-name" data-i18n="node.supervisor.name">Process Supervisor &amp; Scheduler</div>
-              <div class="node-file">v4_core/bot_supervisor.py</div>
+              <div class="node-file">services/process-supervisor/</div>
             </button>
           </div>
         </div>
@@ -153,13 +153,13 @@
           <div class="arch-nodes">
             <button type="button" class="arch-node" data-node="execWorker">
               <span class="node-badge badge-emerald">DUAL-FREQ</span>
-              <div class="node-name" data-i18n="node.execWorker.name">Real-Time Execution &amp; Dual-Freq Worker</div>
-              <div class="node-file">v4_core/bots/futures_bot.py &amp; quant_copilot_bot.py</div>
+              <div class="node-name" data-i18n="node.execWorker.name">Market Data Ingestion &amp; Dual-Freq Worker</div>
+              <div class="node-file">services/market-data-ingestion/</div>
             </button>
             <button type="button" class="arch-node" data-node="monitorWorker">
               <span class="node-badge badge-cyan">ALERT WORKER</span>
-              <div class="node-name" data-i18n="node.monitorWorker.name">State Sync &amp; Alerting Worker</div>
-              <div class="node-file">v4_core/bots/stock_radar_bot.py</div>
+              <div class="node-name" data-i18n="node.monitorWorker.name">State Sync &amp; Alert Dispatcher</div>
+              <div class="node-file">services/alert-dispatcher/</div>
             </button>
           </div>
         </div>
@@ -175,17 +175,17 @@
             <button type="button" class="arch-node" data-node="dataLayer">
               <span class="node-badge badge-amber">FAIL-CLOSED</span>
               <div class="node-name" data-i18n="node.dataLayer.name">Fail-Closed Data &amp; Cache Layer</div>
-              <div class="node-file">v4_core/core/ (fetcher &amp; safe_json)</div>
+              <div class="node-file">services/data-cache-layer/</div>
             </button>
             <button type="button" class="arch-node" data-node="etl">
               <span class="node-badge badge-cyan">DAILY ETL</span>
               <div class="node-name" data-i18n="node.etl.name">Automated Daily ETL &amp; Sync Pipelines</div>
-              <div class="node-file">v4_core/pipelines/00 ~ 04_*.py</div>
+              <div class="node-file">pipelines/daily-etl/</div>
             </button>
             <button type="button" class="arch-node" data-node="mlops">
               <span class="node-badge badge-indigo">MLOPS</span>
               <div class="node-name" data-i18n="node.mlops.name">Automated MLOps &amp; Simulation Engine</div>
-              <div class="node-file">v4_core/research/ &amp; ai_lab/</div>
+              <div class="node-file">pipelines/ml-retraining/</div>
             </button>
           </div>
         </div>
@@ -200,8 +200,8 @@
           <div class="arch-nodes">
             <button type="button" class="arch-node" data-node="cloudApi">
               <span class="node-badge badge-indigo">FASTAPI + GCP</span>
-              <div class="node-name" data-i18n="node.cloudApi.name">FastAPI Telemetry &amp; GCP Container</div>
-              <div class="node-file">v4_core/dashboard/app.py &amp; Dockerfile</div>
+              <div class="node-name" data-i18n="node.cloudApi.name">Market Summary Service &amp; GCP Container</div>
+              <div class="node-file">services/market-summary-service/ &amp; Dockerfile</div>
             </button>
           </div>
         </div>

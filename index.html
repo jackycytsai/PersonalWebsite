@@ -44,7 +44,7 @@
   <header>
     <div class="eyebrow">Business Intelligence Engineer · Taipei, Taiwan</div>
     <h1>Calvin Tsai</h1>
-    <p class="lede">BI Engineer with 5 years of experience across logistics, manufacturing, and e-commerce, backed by a Big 4 audit background (EY &amp; PwC) and an MSc in Business Analytics. I build PostgreSQL data models, ETL pipelines, and production Tableau dashboards, and use read-only AI integrations with Alteryx, Tableau, and data warehouses to automate release checks and data validation.</p>
+    <p class="lede">BI Engineer with 5 years of experience across logistics, manufacturing, and e-commerce, backed by a Big 4 audit background (EY &amp; PwC) and an MSc in Business Analytics and Management Sciences. I build PostgreSQL data models, ETL pipelines, and production Tableau dashboards, and use read-only AI integrations with Alteryx, Tableau, and data warehouses to automate release checks and data validation.</p>
     <div class="actions">
       <a class="btn btn-primary" href="#case-studies">Read Case Studies</a>
       <a class="btn btn-ghost" href="#experience">View Experience</a>
@@ -55,16 +55,16 @@
   <!-- Key Metrics -->
   <section class="stats" aria-label="Selected impact highlights">
     <div class="stat">
-      <div class="n">559K</div>
-      <div class="l">Duplicate rows caught before production release via automated UAT-vs-PRD checks</div>
+      <div class="n">2.7% (559K)</div>
+      <div class="l">Pre-release shipment volume overstatement caught (559K duplicate records—8× expected row impact)</div>
     </div>
     <div class="stat">
-      <div class="n">12m → 5s</div>
+      <div class="n">12+ min → 5s</div>
       <div class="l">Live Tableau billing SQL queries tuned with row-for-row verified output</div>
     </div>
     <div class="stat">
-      <div class="n">100% in ~1 hr</div>
-      <div class="l">Full 17-view release QA (up from partial 1–2 hr manual checks; ~10+ hrs by hand)</div>
+      <div class="n">~1 hr review</div>
+      <div class="l">~1 hr of my review time (automating 10+ hrs of manual QA across 17 views)</div>
     </div>
     <div class="stat">
       <div class="n">200+</div>
@@ -127,7 +127,7 @@
   <section id="capabilities">
     <div class="section-head">
       <h2>What I Focus On</h2>
-      <span class="section-sub">End-to-end BI development, operations, and governance</span>
+      <span class="section-sub">BI development, operations, and release controls</span>
     </div>
 
     <div class="cap-grid">
@@ -144,7 +144,7 @@
         <p>Alteryx Designer &amp; Server administration, REST API automation, SSIS pipelines, searchable lineage catalogs, proactive alerting, and failure recovery.</p>
       </div>
       <div class="cap-card">
-        <h3>AI-Assisted QA &amp; Release Governance</h3>
+        <h3>AI-Assisted QA &amp; Release Checks</h3>
         <p>Connecting read-only AI (Claude, Gemini, MCP) to BI tools and databases to automate release checks, impact analysis, regression testing, and root-cause investigation.</p>
       </div>
     </div>
@@ -160,17 +160,18 @@
     <div class="timeline">
       <article class="role">
         <div class="role-header">
-          <h3 class="role-title">Business Intelligence Engineer · <span class="role-company">Morrison Express</span></h3>
+          <h3 class="role-title">Business Intelligence Analyst (BI Engineering &amp; Automation) · <span class="role-company">Morrison Express</span></h3>
           <span class="role-period">Jun 2024 – Present · Taipei</span>
         </div>
         <p class="role-summary">Develop, maintain, and govern the group's BI platform (PostgreSQL, Alteryx, Tableau) supporting global Finance, Sales, FP&amp;A, and Key Account teams.</p>
         <ul>
           <li>Built PostgreSQL data models and core Tableau dashboards for a group-wide performance reporting platform (3 production reports, 17 views); uncovered an upstream classification flaw during UAT that prevented sales commission misreporting.</li>
-          <li>Owned weekly releases across all 17 views with automated Python workbook checks, impact analysis, and before/after snapshots; caught <b>559K duplicate rows</b> (2.7% volume overstatement) prior to production release.</li>
-          <li>Rewrote two bottlenecked month-end Alteryx workflows in SQL, cutting runtimes from <b>11.5–16 hours to ~40 minutes</b> and from <b>8+ hours (OOM) to ~6 minutes</b>, verified row-for-row against production; tuned 4 slow live billing queries from <b>12+ minutes to 5 seconds</b>.</li>
+          <li><b>Tableau Release QA:</b> Owned weekly releases across all 17 views with automated Python workbook checks, impact analysis, and before/after snapshots.</li>
+          <li><b>Data Warehouse Release Validation:</b> Caught a pre-release join flaw that inflated shipment volume by 2.7% (<b>559K duplicate records</b>—8× expected row impact).</li>
+          <li>Rewrote a month-end workflow into set-based SQL (<b>11.5–16 hrs → ~40 mins</b>) and redesigned another in Alteryx to eliminate OOM failures (<b>8+ hrs → ~6 mins</b>); tuned 4 slow live billing queries from <b>12+ min → 5s</b>.</li>
           <li>Led a performance study on a shared 2.5M-row Tableau data source (98 workbooks), isolating table layout as ~70% of load latency and ruling out two proposed redesigns with benchmark data.</li>
-          <li>Connected read-only AI (Claude, MCP) strictly to schema metadata, Alteryx XML, and de-identified outputs—expanding weekly release QA from partial 1–2 hour manual checks to <b>100% coverage across 17 views in ~1 hour</b> (replacing ~10+ hours of manual testing) and cutting major validations from ~4 weeks to 1 week.</li>
-          <li>Built a searchable lineage catalog covering <b>200+ scheduled Alteryx workflows</b> and a Jira-connected release tracker, using it to trace and recover a missing client CO2 report reconciled against historical billing totals.</li>
+          <li>Connected AI with read-only access to workflow metadata, database queries, and report views, with human review required before any production change—achieving <b>~1 hr of my review time</b> (automating 10+ hrs of manual QA across 17 views) and cutting major validations from ~4 weeks to 1 week.</li>
+          <li>Built a server-wide lineage catalog covering <b>200+ Alteryx workflows</b>—automating full-server package downloads via REST API, parsing <code>.yxmd</code> XML structures to map cross-workflow dependencies (runners, tables, Tableau data sources), and generating a searchable HTML directory integrated with Claude for impact analysis.</li>
         </ul>
       </article>
 
@@ -264,12 +265,12 @@
       <div class="panel">
         <h3>Education</h3>
         <div class="edu-item">
-          <div class="edu-degree">MSc Business Analytics and Management Sciences</div>
+          <div class="edu-degree">MSc in Business Analytics and Management Sciences</div>
           <div class="edu-school">University of Southampton, UK</div>
           <div class="edu-year">2019 – 2020</div>
         </div>
         <div class="edu-item">
-          <div class="edu-degree">BA / BBA Accounting</div>
+          <div class="edu-degree">BBA in Accounting</div>
           <div class="edu-school">Feng Chia University, Taiwan</div>
           <div class="edu-year">2011 – 2015</div>
         </div>

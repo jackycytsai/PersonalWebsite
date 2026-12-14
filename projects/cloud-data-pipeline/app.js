@@ -52,12 +52,12 @@
       "arch.conn2": "增量快取讀取 / Fail-Closed 閘門 / 參數熱載入",
       "arch.conn3": "RESTful API / 環境變數隔離 / 輕量化容器部署",
       "node.supervisor.name": "Process Supervisor & Scheduler",
-      "node.execWorker.name": "即時執行與雙頻率監控 Worker",
-      "node.monitorWorker.name": "即時倉位同步與告警 Worker",
+      "node.execWorker.name": "市場資料擷取與雙頻率 Worker",
+      "node.monitorWorker.name": "狀態同步與告警派送服務（Alert Dispatcher）",
       "node.dataLayer.name": "外部資料源容錯與快取層",
       "node.etl.name": "每日自動化 ETL 與外部同步",
       "node.mlops.name": "自動化模型重訓與回測框架",
-      "node.cloudApi.name": "FastAPI 服務與 GCP 容器部署",
+      "node.cloudApi.name": "市場摘要服務（Market Summary Service）與 GCP 部署",
       "cases.tag": "ENGINEERING PROBLEM SOLVING",
       "cases.title": "4 大生產環境工程難題與架構解法",
       "cases.desc": "以 STAR 工程思維整理本系統在實際雲端運行期間遭遇的效能瓶頸、外部依賴不穩定與部署資安挑戰，以及對應的系統重構方案。",
@@ -119,12 +119,12 @@
       "arch.conn2": "Incremental Cache / Fail-Closed Gate / Hot-Reload Config",
       "arch.conn3": "RESTful API / Env Secret Isolation / Slim Container Build",
       "node.supervisor.name": "Process Supervisor & Scheduler",
-      "node.execWorker.name": "Real-Time Execution & Dual-Freq Worker",
-      "node.monitorWorker.name": "State Sync & Alerting Worker",
+      "node.execWorker.name": "Market Data Ingestion & Dual-Freq Worker",
+      "node.monitorWorker.name": "State Sync & Alert Dispatcher",
       "node.dataLayer.name": "Fail-Closed Data & Cache Layer",
       "node.etl.name": "Automated Daily ETL & Sync Pipelines",
       "node.mlops.name": "Automated MLOps & Simulation Engine",
-      "node.cloudApi.name": "FastAPI Service & GCP Deployment",
+      "node.cloudApi.name": "Market Summary Service & GCP Container",
       "cases.tag": "ENGINEERING PROBLEM SOLVING",
       "cases.title": "4 Production Engineering Challenges & Solutions",
       "cases.desc": "Structured in STAR format, highlighting real bottlenecks solved in cloud production: API rate limits, unstable upstream data, latency-vs-cost decoupling, and deployment security.",
@@ -146,7 +146,7 @@
   const NODES = {
     supervisor: {
       badge: "ORCHESTRATION • LAYER 1",
-      path: "v4_core/bot_supervisor.py",
+      path: "services/process-supervisor/",
       zh: {
         title: "Process Supervisor & Master Scheduler",
         summary: "自行設計的輕量級進程守護與排程調度中心，確保多個背景 Worker 在 24/7 長時間運行下維持高可用與零殭屍連線。",
@@ -169,10 +169,10 @@
       }
     },
     execWorker: {
-      badge: "REAL-TIME WORKER • LAYER 2",
-      path: "v4_core/bots/futures_bot.py & quant_copilot_bot.py",
+      badge: "INGESTION WORKER • LAYER 2",
+      path: "services/market-data-ingestion/",
       zh: {
-        title: "即時事件監控與雙頻率解耦 Worker",
+        title: "市場資料擷取與雙頻率解耦 Worker",
         summary: "核心常駐執行服務，將高頻即時狀態巡檢與低頻重運算週期徹底解耦，同時內建嚴格的外部 API 異常防呆與成交狀態確認機。",
         bullets: [
           "雙頻率調度：有任務狀態時以 1 分鐘批次輕量查詢確保低延遲；閒置時自動降頻至 5 分鐘，休市時 0 請求。",
@@ -183,7 +183,7 @@
         tags: ["Dual-Frequency Loop", "State Machine", "Fail-Safe API", "Adaptive Polling"]
       },
       en: {
-        title: "Real-Time Execution & Dual-Frequency Worker",
+        title: "Market Data Ingestion & Dual-Frequency Worker",
         summary: "Long-running event worker decoupling lightweight 1-minute monitoring from 5-minute compute cycles, backed by strict API error guards.",
         bullets: [
           "Adaptive polling: 1-min batched lightweight checks when active, auto-throttled to 5-min when idle, 0 calls off-hours.",
@@ -195,10 +195,10 @@
       }
     },
     monitorWorker: {
-      badge: "MONITORING WORKER • LAYER 2",
-      path: "v4_core/bots/stock_radar_bot.py",
+      badge: "ALERT DISPATCHER • LAYER 2",
+      path: "services/alert-dispatcher/",
       zh: {
-        title: "即時部位同步與高韌性告警 Worker",
+        title: "狀態同步與高韌性告警派送服務",
         summary: "負責同步遠端帳戶狀態、套用巢狀設定檔（nested JSON）進行動態門檻監控，並解決雲端長連線閒置斷線問題。",
         bullets: [
           "批次快照查詢：將原本逐一查詢改為單次批次請求（batch snapshots），大幅降低網路往返延遲。",
@@ -208,7 +208,7 @@
         tags: ["Batch Requests", "Stateless HTTP Retry", "Config Hot-Reload", "Observability"]
       },
       en: {
-        title: "State Sync & Resilient Alerting Worker",
+        title: "State Sync & Alert Dispatcher",
         summary: "Synchronizes remote holdings, evaluates per-entity nested JSON configurations, and delivers resilient cloud-safe notifications.",
         bullets: [
           "Batched snapshot queries replace per-item loops, drastically cutting network RTT and API quota usage.",
@@ -220,7 +220,7 @@
     },
     dataLayer: {
       badge: "FAULT-TOLERANT DATA • LAYER 3",
-      path: "v4_core/core/ (retail_ratio_fetcher.py, safe_json.py)",
+      path: "services/data-cache-layer/",
       zh: {
         title: "外部資料源容錯、快取與原子讀寫層",
         summary: "封裝第三方資料 API 與本地檔案持久化，透過 Fail-Closed 設計原則確保上游延遲、格式異常或斷線時系統保持安全狀態。",
@@ -244,7 +244,7 @@
     },
     etl: {
       badge: "DAILY ETL • LAYER 3",
-      path: "v4_core/pipelines/00 ~ 04_*.py",
+      path: "pipelines/daily-etl/",
       zh: {
         title: "模組化每日 ETL 與外部雲端同步管道",
         summary: "拆分為 5 支單一職責（Single Responsibility）腳本的標準化資料流水線，涵蓋資料抓取、清洗、快取產出、通知與雲端試算表同步。",
@@ -268,7 +268,7 @@
     },
     mlops: {
       badge: "AUTOMATED MLOPS • LAYER 3",
-      path: "v4_core/research/ & v4_core/ai_lab/",
+      path: "pipelines/ml-retraining/",
       zh: {
         title: "自動化 MLOps 重訓與向量化模擬框架",
         summary: "建置每週自動執行的離線模型訓練與參數更新管線，並以向量化運算引擎加速大規模歷史時序資料驗證。",
@@ -292,22 +292,22 @@
     },
     cloudApi: {
       badge: "API & CLOUD OPS • LAYER 4",
-      path: "v4_core/dashboard/app.py & Dockerfile",
+      path: "services/market-summary-service/ & Dockerfile",
       zh: {
-        title: "FastAPI 狀態查詢與 GCP 容器部署",
+        title: "Market Summary Service（FastAPI）與 GCP 部署",
         summary: "透過輕量 FastAPI 端點讀取本地快取呈現系統狀態，並將執行環境打包進 Docker 部署於 GCP，方便長期無人值守運行。",
         bullets: [
-          "FastAPI 唯讀介面：透過 /api/* 端點讀取標準化快取檔，讓狀態監控與核心背景Worker解耦，不影響主流程。",
-          "容器化打包（Docker）：以 v4_core/ 作為獨立執行目錄，透過環境變數管理 API 金鑰與設定，確保本機與雲端行為一致。"
+          "FastAPI 唯讀介面：透過 /api/* 端點讀取標準化快取檔，讓狀態監控與核心背景 Worker 解耦，不影響主流程。",
+          "容器化打包（Docker）：以標準化專案目錄（services/ 與 pipelines/）打包進容器，透過環境變數管理 API 金鑰與設定，確保本機與雲端行為一致。"
         ],
         tags: ["FastAPI", "Docker", "GCP", "Config Isolation"]
       },
       en: {
-        title: "FastAPI Telemetry & GCP Container Deployment",
+        title: "Market Summary Service & GCP Container Deployment",
         summary: "Exposes read-only REST endpoints over local cache files and packages the runtime in Docker on GCP for unattended execution.",
         bullets: [
           "FastAPI read-only layer: serves /api/* telemetry from standardized cache files without interfering with core worker loops.",
-          "Containerized runtime: isolates runnable services under v4_core/ with environment-based configuration for consistent local/cloud behavior."
+          "Containerized runtime: isolates runnable services under services/ and pipelines/ with environment-based configuration for consistent local/cloud behavior."
         ],
         tags: ["FastAPI", "Docker", "GCP", "Config Isolation"]
       }
@@ -349,7 +349,7 @@
         title: "Case 4：從研究腳本到可長期維運的排程與熱載入架構",
         s: "早期專案把實驗腳本、歷史資料與線上排程混在一起，每次調整參數或遇到空資料集時容易導致下游管線中斷。",
         t: "整理出清楚的執行目錄與自動化的每週參數更新流程，減少手動重啟與人為出錯。",
-        a: "將線上排程收斂至 v4_core/ 目錄並打包為 Docker 容器；建立週六自動化重訓與巢狀 JSON 參數熱載入機制，並在 ETL 篩選 0 筆資料時強制保留 CSV 表頭避免 Pandas 報錯。",
+        a: "將線上排程收斂至 services/ 與 pipelines/ 目錄並打包為 Docker 容器；建立週六自動化重訓與巢狀 JSON 參數熱載入機制，並在 ETL 篩選 0 筆資料時強制保留 CSV 表頭避免 Pandas 報錯。",
         r: "實現穩定的無人值守雲端運行與每週自動更新循環，同時確保管線在空資料邊界下不會崩潰。"
       }
     ],
@@ -387,7 +387,7 @@
         title: "Case 4: Packaging Research Scripts into an Unattended Scheduled Pipeline",
         s: "Early versions mixed ad-hoc research scripts, historical datasets, and scheduled jobs, making parameter updates error-prone and breaking downstream steps on empty outputs.",
         t: "Separate runnable services cleanly and automate weekly parameter updates without manual restarts.",
-        a: "Isolated runnable services under v4_core/ in a Docker container on GCP, added Saturday automated retraining with nested JSON hot-reload, and enforced explicit CSV header preservation on 0-row outputs to prevent Pandas crashes.",
+        a: "Isolated runnable services under services/ and pipelines/ in a Docker container on GCP, added Saturday automated retraining with nested JSON hot-reload, and enforced explicit CSV header preservation on 0-row outputs to prevent Pandas crashes.",
         r: "Enabled reliable unattended execution with weekly parameter updates and clean handling of empty-dataset edge cases."
       }
     ]
