@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TradingServer 2.0 — Engineering Architecture Portfolio (Career Edition)
+   Cloud Market Data Pipeline — Systems Architecture & Cloud Ops Showcase
    Focus: Pure Software Architecture, Reliability, Performance & Cloud Ops
    ========================================================================== */
 
@@ -34,7 +34,7 @@
       "ctx.k6": "部署環境",
       "ctx.v6": "GCP 容器（Docker）",
       "kpi.apiLabel": "外部 API 呼叫與流量削減",
-      "kpi.apiSub": "增量拉取 + 批次查詢 + 休市零呼叫",
+      "kpi.apiSub": "增量拉取 + 批次查詢 + 離峰零呼叫",
       "kpi.payloadLabel": "單次時序資料傳輸瘦身",
       "kpi.payloadSub": "記憶體增量合併取代全量下載",
       "kpi.layersLabel": "高內聚解耦模組架構",
@@ -63,7 +63,7 @@
       "cases.desc": "以 STAR 工程思維整理本系統在實際雲端運行期間遭遇的效能瓶頸、外部依賴不穩定與部署資安挑戰，以及對應的系統重構方案。",
       "life.tag": "SYSTEM LIFECYCLE",
       "life.title": "24/7 自動化維運生命週期",
-      "life.desc": "系統依工作日曆自動切換運行模式：平日完整執行連線刷新、即時任務與盤後 ETL；週六執行自動化模型重訓；週日進入零外部請求休眠。",
+      "life.desc": "系統依工作日曆自動切換運行模式：平日完整執行連線刷新、即時任務與每日批次 ETL；週六執行自動化模型重訓；週日進入零外部請求休眠。",
       "life.tabWeekday": "週一至週五（常態運行）",
       "life.tabSat": "週六（自動化 MLOps）",
       "life.tabSun": "週日（零 API 休眠）",
@@ -152,8 +152,8 @@
         summary: "自行設計的輕量級進程守護與排程調度中心，確保多個背景 Worker 在 24/7 長時間運行下維持高可用與零殭屍連線。",
         bullets: [
           "進程生命週期管理：自動拉起、監控與重啟異常終止之子進程，並隔離獨立日誌流（supervisor.log）。",
-          "工作日曆感知排程：平日定時刷新外部券商 Session 與 CA 憑證；週末自動跳過平日任務節省資源。",
-          "跨模組任務協調：依相依順序串聯盤後 ETL 管道與每週六自動化模型重訓工作。"
+          "工作日曆感知排程：平日定時刷新外部 API Session 與憑證狀態；週末自動跳過平日任務節省資源。",
+          "跨模組任務協調：依相依順序串聯每日離峰 ETL 管道與每週六自動化模型重訓工作。"
         ],
         tags: ["Process Watchdog", "Calendar-Aware Cron", "Auto-Recovery", "Log Isolation"]
       },
@@ -173,11 +173,11 @@
       path: "services/market-data-ingestion/",
       zh: {
         title: "市場資料擷取與雙頻率解耦 Worker",
-        summary: "核心常駐執行服務，將高頻即時狀態巡檢與低頻重運算週期徹底解耦，同時內建嚴格的外部 API 異常防呆與成交狀態確認機。",
+        summary: "核心常駐執行服務，將高頻即時狀態巡檢與低頻重運算週期徹底解耦，同時內建嚴格的外部 API 異常防呆與遠端狀態一致性確認機制。",
         bullets: [
-          "雙頻率調度：有任務狀態時以 1 分鐘批次輕量查詢確保低延遲；閒置時自動降頻至 5 分鐘，休市時 0 請求。",
+          "雙頻率調度：有活動任務時以 1 分鐘批次輕量查詢確保低延遲；閒置時自動降頻至 5 分鐘，離峰時段 0 請求。",
           "API 錯誤隔離（return_none_on_error）：外部查詢失敗時明確回傳 None 並跳過當輪，杜絕誤判空狀態覆寫本機紀錄。",
-          "非同步訂單回報確認：實作狀態輪詢函式確認最終成交狀態，確保本機狀態機與遠端系統強一致。",
+          "非同步狀態回報確認：實作狀態輪詢函式確認遠端任務最終完成狀態，確保本機狀態機與外部系統強一致。",
           "長輪詢指令介面（Telegram Long Polling）：支援遠端查詢系統健康度、即時狀態與安全參數更新。"
         ],
         tags: ["Dual-Frequency Loop", "State Machine", "Fail-Safe API", "Adaptive Polling"]
@@ -188,7 +188,7 @@
         bullets: [
           "Adaptive polling: 1-min batched lightweight checks when active, auto-throttled to 5-min when idle, 0 calls off-hours.",
           "Error isolation (return_none_on_error): skips cycle on upstream lookup failure so local state is never corrupted.",
-          "Order fill verification state machine ensures strong consistency between local state and broker ledger.",
+          "Async state-confirmation polling ensures strong consistency between local state and upstream records.",
           "Telegram Long Polling command interface for remote health checks and operational telemetry."
         ],
         tags: ["Dual-Frequency Loop", "State Machine", "Fail-Safe API", "Adaptive Polling"]
@@ -209,7 +209,7 @@
       },
       en: {
         title: "State Sync & Alert Dispatcher",
-        summary: "Synchronizes remote holdings, evaluates per-entity nested JSON configurations, and delivers resilient cloud-safe notifications.",
+        summary: "Synchronizes remote entity state, evaluates per-entity nested JSON configurations, and delivers resilient cloud-safe notifications.",
         bullets: [
           "Batched snapshot queries replace per-item loops, drastically cutting network RTT and API quota usage.",
           "Cloud network resilience: stateless requests.post() with 2x retry eliminates GCP RemoteDisconnected errors.",
@@ -319,11 +319,11 @@
       {
         badge: "PERFORMANCE • -90% API",
         badgeClass: "badge-cyan",
-        title: "Case 1：外部券商 API 訪問過量與 500MB 流量瓶頸排查",
-        s: "生產環境收到外部券商 API 呼叫次數與每日流量過高警示，且週末休市期間日誌仍持續出現輪詢紀錄。",
-        t: "在不犧牲盤中 1 分鐘級狀態監控精度的前提下，大幅降低 API 請求次數與頻寬消耗。",
-        a: "排查發現外部時間戳記（UTC+8 偽 Epoch）與系統 UTC 時間相差 8 小時導致休市誤判；隨即實作本地時段零呼叫閘門、記憶體增量時序拉取（僅抓近 1–2 日合併去重）、單次批次 Snapshot 與動態分頻輪詢。",
-        r: "全系統 API 呼叫次數與下載流量削減 85%–95%，單次時序拉取體積縮小 15–30 倍，休市與週末達成 0 API 呼叫。"
+        title: "Case 1：外部資料 API 訪問過量與 500MB 流量瓶頸排查",
+        s: "線上運行收到外部資料源 API 呼叫次數與每日流量過高警示，且週末離峰期間日誌仍持續出現輪詢紀錄。",
+        t: "在不犧牲尖峰時段 1 分鐘級狀態監控精度的前提下，大幅降低 API 請求次數與頻寬消耗。",
+        a: "排查發現外部時間戳記（UTC+8 偽 Epoch）與系統 UTC 時間相差 8 小時導致離峰時段誤判；隨即實作本地時段零呼叫閘門、記憶體增量時序拉取（僅抓近 1–2 日合併去重）、單次批次 Snapshot 與動態分頻輪詢。",
+        r: "全系統 API 呼叫次數與下載流量削減 85%–95%，單次時序拉取體積縮小 15–30 倍，離峰與週末達成 0 API 呼叫。"
       },
       {
         badge: "RELIABILITY • FAIL-CLOSED",
@@ -331,7 +331,7 @@
         title: "Case 2：外部資料源延遲與斷線的 Fail-Closed 容錯設計",
         s: "上游第三方公開資料源每日發布時間不固定，偶發延遲更新或 API 異常，若直接沿用舊快取可能導致錯誤決策。",
         t: "設計高可靠資料同步狀態機，兼顧「即時取得新資料」與「上游故障時絕對安全」。",
-        a: "建立 _pending / _post 狀態標籤與 30 分鐘自動重試機制；新增工作日過期檢查（超過 4 平日拒絕舊快取並觸發 Fail-Closed 安全鎖定）；並於部位查詢加入 return_none_on_error 避免網路異常覆寫狀態。",
+        a: "建立 _pending / _post 狀態標籤與 30 分鐘自動重試機制；新增工作日過期檢查（超過 4 平日拒絕舊快取並觸發 Fail-Closed 安全鎖定）；並於遠端狀態查詢加入 return_none_on_error 避免網路異常覆寫狀態。",
         r: "徹底消除外部 API 瞬斷引發的狀態錯亂與髒資料問題，達成長期無人值守零異常誤動作。"
       },
       {
@@ -357,11 +357,11 @@
       {
         badge: "PERFORMANCE • -90% API",
         badgeClass: "badge-cyan",
-        title: "Case 1: Diagnosing Broker API Quota & 500MB Bandwidth Bottleneck",
-        s: "Production triggered upstream API rate-limit and bandwidth warnings, with logs revealing unexpected polling during closed weekend hours.",
+        title: "Case 1: Diagnosing Upstream API Quota & 500MB Bandwidth Bottleneck",
+        s: "Production triggered upstream API rate-limit and bandwidth warnings, with logs revealing unexpected polling during off-hours and weekends.",
         t: "Cut API call volume and payload bandwidth dramatically without degrading 1-minute live monitoring responsiveness.",
-        a: "Root-caused an 8-hour UTC vs. UTC+8 timestamp mismatch; built a local trading-hours zero-API gate, in-memory incremental time-series merging (1–2 day deltas), batched snapshot queries, and adaptive active/idle polling.",
-        r: "Reduced total API calls and bandwidth by 85%–95%, shrank time-series payloads 15–30x, and achieved strictly 0 calls during closed hours."
+        a: "Root-caused an 8-hour UTC vs. UTC+8 timestamp mismatch; built a local active-hours zero-API gate, in-memory incremental time-series merging (1–2 day deltas), batched snapshot queries, and adaptive active/idle polling.",
+        r: "Reduced total API calls and bandwidth by 85%–95%, shrank time-series payloads 15–30x, and achieved strictly 0 calls during off-hours."
       },
       {
         badge: "RELIABILITY • FAIL-CLOSED",
@@ -398,21 +398,21 @@
       zh: [
         { time: "08:00", name: "Session 刷新與健康檢查", desc: "bot_supervisor.py 自動刷新外部 API Session 與憑證狀態，預防長連線逾時。" },
         { time: "08:05", name: "自動化晨間摘要派送", desc: "00_morning_briefing.py 彙整外部市場資料並透過重試通道推播摘要。" },
-        { time: "盤中常駐", name: "雙頻率事件監控循環", desc: "有活動狀態時每 1 分鐘批次輕量巡檢、無狀態降頻至 5 分鐘；記憶體增量維護時序快取。" },
+        { time: "運行時段", name: "雙頻率事件監控循環", desc: "有活動狀態時每 1 分鐘批次輕量巡檢、無狀態降頻至 5 分鐘；記憶體增量維護時序快取。" },
         { time: "15:00+", name: "上游資料 Pending 重試狀態機", desc: "若外部資料源尚未發布當日數據，自動每 30 分鐘重試直至狀態轉為 _post。" },
-        { time: "20:00 – 20:45", name: "盤後自動化 ETL 與雲端同步", desc: "依序執行資料篩選、外部補強快取寫入、Google Sheets 同步與統計報表產出。" }
+        { time: "20:00 – 20:45", name: "每日批次 ETL 與雲端同步", desc: "依序執行資料篩選、外部補強快取寫入、Google Sheets 同步與統計報表產出。" }
       ],
       en: [
         { time: "08:00", name: "Session Refresh & Health Check", desc: "bot_supervisor.py refreshes external API sessions and credentials before peak load." },
         { time: "08:05", name: "Automated Morning Summary", desc: "00_morning_briefing.py aggregates overnight feeds and dispatches via retry-hardened HTTP." },
         { time: "Active Hours", name: "Dual-Frequency Monitoring Loop", desc: "1-min batched lightweight checks when active, 5-min when idle, backed by incremental in-memory caches." },
         { time: "15:00+", name: "Upstream Pending Retry Machine", desc: "Polls every 30 minutes until daily upstream datasets are published and marked _post." },
-        { time: "20:00 – 20:45", name: "Post-Market ETL & Cloud Sync", desc: "Runs sequential screening, per-entity JSON caching, Google Sheets sync, and report generation." }
+        { time: "20:00 – 20:45", name: "Daily Batch ETL & Cloud Sync", desc: "Runs sequential screening, per-entity JSON caching, Google Sheets sync, and report generation." }
       ]
     },
     saturday: {
       zh: [
-        { time: "08:05", name: "每週收盤彙整派送", desc: "產出本週最終摘要報表，平日維運排程自動停用。" },
+        { time: "08:05", name: "每週彙整摘要派送", desc: "產出本週最終摘要報表，平日維運排程自動停用。" },
         { time: "14:00", name: "自動化 MLOps 重訓管線", desc: "離線執行滾動視窗模型訓練與參數更新，原子寫入設定庫供下週服務熱載入。" },
         { time: "全天節流", name: "非必要外部連線停用", desc: "跳過 08:00 重啟與 20:00–20:45 平日 ETL，節省雲端運算與 API 額度。" }
       ],
