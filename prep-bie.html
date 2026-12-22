@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Amazon BIE 英文面試隨身練習器 · Calvin</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --ink: #18202c; --muted: #5b6676; --line: #e2e6ec;
+    --accent: #1f4e79; --accent-soft: #e8f0f8; --amber: #d97706; --amber-soft: #fef3c7;
+    --ok: #15803d; --ok-soft: #dcfce7; --code-bg: #1e2430; --code-ink: #e5e9f0;
+  }
+  [data-theme="dark"] {
+    --bg: #11151c; --surface: #1a202c; --ink: #edf2f7; --muted: #9aa5b4; --line: #2d3748;
+    --accent: #63b3ed; --accent-soft: #1e3246; --amber: #f6ad55; --amber-soft: #3a2b14;
+    --ok: #68d391; --ok-soft: #173324; --code-bg: #0d1117; --code-ink: #e5e9f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.55;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--surface); border-bottom: 1px solid var(--line);
+    padding: 12px 16px;
+  }
+  .header-inner {
+    max-width: 880px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .brand { font-weight: 700; font-size: 16px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+  .controls { display: flex; gap: 8px; align-items: center; }
+  button {
+    font-family: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); padding: 6px 12px; font-size: 13px; font-weight: 500;
+    transition: all .15s ease;
+  }
+  button:hover { border-color: var(--accent); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { opacity: .92; }
+  .btn-ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+
+  .tabs {
+    max-width: 880px; margin: 14px auto 0; padding: 0 16px;
+    display: flex; gap: 6px; overflow-x: auto;
+  }
+  .tab {
+    padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--muted); font-weight: 600; font-size: 13.5px; white-space: nowrap;
+  }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  main { max-width: 880px; margin: 16px auto 60px; padding: 0 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .pill {
+    padding: 5px 11px; border-radius: 99px; font-size: 12.5px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--muted);
+  }
+  .pill.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+  /* Flashcard */
+  .flash-wrap {
+    text-align: center; padding: 28px 20px; min-height: 230px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    cursor: pointer; user-select: none; position: relative;
+  }
+  .flash-cat {
+    font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft);
+    padding: 3px 10px; border-radius: 99px; margin-bottom: 14px;
+  }
+  .flash-term { font-size: 26px; font-weight: 700; margin-bottom: 8px; letter-spacing: -.01em; }
+  .flash-zh { font-size: 17px; color: var(--amber); font-weight: 600; margin-bottom: 12px; }
+  .flash-ex {
+    font-size: 15px; color: var(--muted); max-width: 620px; line-height: 1.6;
+    background: var(--bg); padding: 12px 16px; border-radius: 10px; margin-top: 6px;
+  }
+  .flash-hint { font-size: 12.5px; color: var(--muted); margin-top: 14px; }
+  .flash-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+  .progress-bar {
+    height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 10px 0 4px;
+  }
+  .progress-fill { height: 100%; background: var(--ok); transition: width .25s ease; }
+
+  /* Vocab list mode */
+  .vocab-row {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--line);
+  }
+  .vocab-row:last-child { border-bottom: none; }
+  .vocab-term { font-weight: 700; font-size: 15px; color: var(--accent); }
+  .vocab-zh { font-size: 13.5px; color: var(--amber); margin-left: 6px; }
+  .vocab-ex { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+
+  /* STAR & Timer */
+  .timer-box {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    background: var(--accent-soft); padding: 12px 16px; border-radius: 12px; margin-bottom: 14px;
+  }
+  .timer-num { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .star-tag {
+    display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+    background: var(--amber-soft); color: var(--amber); margin-right: 5px; margin-bottom: 6px;
+  }
+  .star-grid { display: grid; gap: 8px; margin: 10px 0; }
+  .star-item { background: var(--bg); padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+  .star-item b { color: var(--accent); }
+  .dive-deep {
+    background: var(--amber-soft); padding: 10px 14px; border-radius: 8px; font-size: 13.5px; margin-top: 10px;
+  }
+
+  /* SQL */
+  pre {
+    background: var(--code-bg); color: var(--code-ink); padding: 14px; border-radius: 10px;
+    overflow-x: auto; font-size: 13px; line-height: 1.5; margin: 10px 0 0;
+  }
+  .hidden { display: none; }
+  .check-row {
+    display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .check-row:last-child { border-bottom: none; }
+  .check-row input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--ok); }
+  .done-text { text-decoration: line-through; color: var(--muted); }
+  .small-muted { font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">🎯 Amazon BIE 隨身面試練習器</div>
+    <div class="controls">
+      <select id="rateSelect" title="語速" style="border-radius:8px;padding:5px 8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12.5px;">
+        <option value="0.82">語速 0.8x（跟讀）</option>
+        <option value="0.95" selected>語速 0.95x（標準）</option>
+        <option value="1.1">語速 1.1x（實戰）</option>
+      </select>
+      <button id="themeBtn">🌙 深色</button>
+    </div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="flash">🃏 單字閃卡＋朗讀</button>
+  <button class="tab" data-tab="list">📖 全部單字表</button>
+  <button class="tab" data-tab="star">🎙️ 5 大 STAR 故事</button>
+  <button class="tab" data-tab="sql">⚡ Live SQL 口說</button>
+  <button class="tab" data-tab="plan">✅ 14 天進度</button>
+</div>
+
+<main>
+  <!-- TAB 1: FLASHCARDS -->
+  <section id="tab-flash" class="panel active">
+    <div class="card" style="padding:14px 18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span class="small-muted" id="masteryText">熟練進度：0 / 0</span>
+        <div style="display:flex;gap:6px;">
+          <button id="toggleUnmasteredBtn" class="pill">只練未熟練</button>
+          <button id="shuffleBtn" class="pill">🔀 隨機洗牌</button>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="pills" id="catPills" style="margin-top:12px;margin-bottom:0;"></div>
+    </div>
+
+    <div class="card">
+      <div class="flash-wrap" id="flashCard">
+        <div class="flash-cat" id="fCat">SQL</div>
+        <div class="flash-term" id="fTerm">Loading...</div>
+        <div class="flash-zh hidden" id="fZh"></div>
+        <div class="flash-ex hidden" id="fEx"></div>
+        <div class="flash-hint" id="fHint">👆 點擊卡片翻面看中文與面試例句</div>
+      </div>
+      <div class="flash-actions">
+        <button id="prevBtn">← 上一張</button>
+        <button id="speakTermBtn" class="btn-amber">🔊 唸單字</button>
+        <button id="speakExBtn" class="btn-primary">🔊 唸整句例句</button>
+        <button id="masterBtn" class="btn-ok">✅ 標記已熟練</button>
+        <button id="nextBtn">下一張 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: FULL LIST -->
+  <section id="tab-list" class="panel">
+    <div class="card">
+      <input id="searchBox" type="text" placeholder="🔍 搜尋英文單字、中文或例句（例如 latency, lineage, OTD...）"
+        style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;margin-bottom:12px;">
+      <div id="vocabList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: STAR STORIES -->
+  <section id="tab-star" class="panel">
+    <div class="timer-box">
+      <div>
+        <div style="font-size:12.5px;color:var(--muted);font-weight:600;">STAR 故事 2 分鐘口說計時器（Amazon 最佳長度 1.5–2.5 分鐘）</div>
+        <div class="timer-num" id="timerDisplay">02:00</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-primary" id="startTimerBtn">▶ 開始計時</button>
+        <button id="resetTimerBtn">↺ 重設</button>
+      </div>
+    </div>
+    <div id="starContainer"></div>
+  </section>
+
+  <!-- TAB 4: LIVE SQL -->
+  <section id="tab-sql" class="panel">
+    <div class="card" style="background:var(--accent-soft);border-color:transparent;">
+      <div style="font-weight:700;color:var(--accent);margin-bottom:6px;">🗣️ Live SQL 邊寫邊講 4 句萬用起手式（點喇叭跟著唸）</div>
+      <div id="sqlPhrases"></div>
+    </div>
+    <div id="sqlContainer"></div>
+  </section>
+
+  <!-- TAB 5: 14-DAY PLAN -->
+  <section id="tab-plan" class="panel">
+    <div class="card">
+      <h3 style="margin-top:0;">📅 14 天抱佛腳打卡清單（自動儲存進度）</h3>
+      <div id="planContainer"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const VOCAB = [
+  // SQL
+  {cat:"SQL & 效能", term:"granularity / grain", zh:"顆粒度（每列代表什麼）", ex:"First, let me confirm the grain of the table — is it one row per shipment or per line item?"},
+  {cat:"SQL & 效能", term:"edge case", zh:"邊界／極端情況", ex:"Before writing the query, let me check edge cases like NULL values, zero denominators, or ties."},
+  {cat:"SQL & 效能", term:"tie-breaker", zh:"並列時的排序依據", ex:"Should we use DENSE_RANK to include ties, or ROW_NUMBER with a tie-breaker?"},
+  {cat:"SQL & 效能", term:"set-based SQL", zh:"集合導向 SQL", ex:"I rewrote the bottlenecked workflow into set-based SQL, cutting runtime from 16 hours to 40 minutes."},
+  {cat:"SQL & 效能", term:"execution plan", zh:"SQL 執行計畫", ex:"I inspected the PostgreSQL execution plan and spotted a bad row estimate causing a nested loop."},
+  {cat:"SQL & 效能", term:"bottleneck", zh:"效能瓶頸", ex:"This month-end workflow was our biggest operational bottleneck."},
+  {cat:"SQL & 效能", term:"out-of-memory (OOM) failure", zh:"記憶體溢位當機", ex:"I redesigned another workflow in Alteryx to eliminate recurring out-of-memory failures."},
+  {cat:"SQL & 效能", term:"row-level parity", zh:"逐筆完全一致", ex:"We verified row-level parity between the legacy and rewritten queries before deploying."},
+  {cat:"SQL & 效能", term:"fan-out / row explosion", zh:"Join 導致筆數膨脹", ex:"Non-unique join keys caused a row fan-out and inflated the total volume."},
+  {cat:"SQL & 效能", term:"conditional aggregation", zh:"條件聚合（CASE WHEN）", ex:"I'll use conditional aggregation to calculate the on-time delivery rate in a single pass."},
+  {cat:"SQL & 效能", term:"running total", zh:"累計加總", ex:"We can compute the running total using a window SUM ordered by date."},
+  {cat:"SQL & 效能", term:"rolling 7-day average", zh:"7 天移動平均", ex:"I'll use a 7-day rolling window to smooth out weekend order fluctuations."},
+
+  // Data Modeling & ETL
+  {cat:"建模 & ETL", term:"star schema", zh:"星型架構", ex:"I'd design a star schema with a central deliveries fact table and station, carrier, and date dimensions."},
+  {cat:"建模 & ETL", term:"upstream / downstream", zh:"上游／下游", ex:"We traced the discrepancy to an upstream classification flaw before it hit downstream reports."},
+  {cat:"建模 & ETL", term:"data lineage", zh:"資料血緣", ex:"I built a searchable data lineage catalog covering over 200 scheduled Alteryx workflows."},
+  {cat:"建模 & ETL", term:"dependency", zh:"相依關係", ex:"Comparing UAT and PRD object dependencies revealed that the view was reading both old and new tables."},
+  {cat:"建模 & ETL", term:"single source of truth", zh:"單一可信資料源", ex:"Consolidating into one published data source gave Finance and Sales a single source of truth."},
+  {cat:"建模 & ETL", term:"data reconciliation", zh:"資料對帳／核對", ex:"I automated monthly reconciliations between the warehouse and Tableau, cutting it from a day to an hour."},
+  {cat:"建模 & ETL", term:"silent failure", zh:"靜默錯誤（沒報錯但數字錯）", ex:"The hardest bugs are silent failures — nothing crashes, yet the numbers quietly drift."},
+  {cat:"建模 & ETL", term:"overstate / understate", zh:"高估／低估（財會精準詞）", ex:"Our UAT-vs-PRD validation caught a data logic flaw that would have overstated shipment volume by 2.7%."},
+  {cat:"建模 & ETL", term:"incremental load", zh:"增量更新", ex:"Switching from a full refresh to an incremental load reduced daily pipeline runtime."},
+  {cat:"建模 & ETL", term:"end-to-end ownership", zh:"端到端負責", ex:"I owned the reporting platform end-to-end — from PostgreSQL modeling to Tableau release QA."},
+
+  // BI & QA
+  {cat:"BI & 發布治理", term:"load latency", zh:"載入延遲時間", ex:"Our performance study isolated table layout as roughly 70% of the dashboard's load latency."},
+  {cat:"BI & 發布治理", term:"benchmark data", zh:"基準實測數據", ex:"We ruled out two proposed redesigns using controlled benchmark data."},
+  {cat:"BI & 發布治理", term:"published data source", zh:"發佈的共用資料源", ex:"A shared 2.5-million-row published data source served 98 workbooks across the group."},
+  {cat:"BI & 發布治理", term:"context filter", zh:"上下文篩選器（Tableau）", ex:"Moving the date filter to a context filter improved load speed while keeping FIXED LOD numbers identical."},
+  {cat:"BI & 發布治理", term:"impact analysis", zh:"影響範圍分析", ex:"Before every weekly release, my script runs a downstream impact analysis on changed calculated fields."},
+  {cat:"BI & 發布治理", term:"regression testing", zh:"回歸測試", ex:"Every bug we find becomes an automated regression test so the same issue never ships twice."},
+  {cat:"BI & 發布治理", term:"before-and-after snapshot", zh:"上版前後資料快照", ex:"We pull same-day before-and-after snapshots with fixed parameters to isolate real changes."},
+  {cat:"BI & 發布治理", term:"go / no-go decision", zh:"上線放行決策", ex:"I review the automated validation report and make the final go or no-go call before publishing."},
+
+  // AI & Governance
+  {cat:"AI & 資安治理", term:"read-only access", zh:"唯讀權限", ex:"Every AI connector is strictly enforced as read-only at both the database and wrapper levels."},
+  {cat:"AI & 資安治理", term:"guardrails", zh:"安全護欄／防呆機制", ex:"We implemented strict guardrails: query timeouts, lock-wait caps, and local-only credentials."},
+  {cat:"AI & 資安治理", term:"human-in-the-loop", zh:"人工把關審核", ex:"AI runs checks and drafts the validation report, while a human-in-the-loop approves every external action."},
+  {cat:"AI & 資安治理", term:"hallucination", zh:"AI 幻覺（亂編數據）", ex:"To prevent hallucinations, every figure in the report must trace back to an executed query or snapshot."},
+  {cat:"AI & 資安治理", term:"permission bypass", zh:"權限繞過漏洞", ex:"While evaluating Tableau Data Apps, I identified permission-bypass and session risks prior to adoption."},
+  {cat:"AI & 資安治理", term:"data exposure", zh:"資料外洩風險", ex:"Flagging that risk early prevented potential cross-user data exposure."},
+  {cat:"AI & 資安治理", term:"audit trail / traceability", zh:"稽核軌跡／可追溯性", ex:"Coming from Big 4 audit, I care deeply about traceability and having a clear audit trail for every release."},
+
+  // Logistics
+  {cat:"Amazon 物流", term:"last-mile delivery", zh:"最後一哩配送", ex:"I'm excited to apply my freight and logistics BI experience to Amazon's last-mile delivery network."},
+  {cat:"Amazon 物流", term:"on-time delivery (OTD) rate", zh:"準時配送率", ex:"If the on-time delivery rate drops 5%, I first verify the data pipeline before slicing by station and carrier."},
+  {cat:"Amazon 物流", term:"fulfillment center (FC)", zh:"履約／物流中心", ex:"Delays could originate upstream at the fulfillment center or downstream at the local delivery station."},
+  {cat:"Amazon 物流", term:"delivery station", zh:"配送站", ex:"I'd break down the metric by delivery station to check if the drop is localized or network-wide."},
+  {cat:"Amazon 物流", term:"capacity planning", zh:"運力／產能規劃", ex:"Accurate volume forecasting supports driver and station capacity planning."},
+  {cat:"Amazon 物流", term:"cost per package", zh:"單件配送成本", ex:"Balancing on-time delivery with cost per package is a core operations trade-off."},
+  {cat:"Amazon 物流", term:"root cause", zh:"根本原因", ex:"I don't stop at the symptom — I dive deep to isolate the true root cause."},
+
+  // Power Verbs
+  {cat:"高含金量動詞", term:"pinpoint", zh:"精準定位", ex:"Execution plan analysis helped me pinpoint the exact bottleneck in the billing query."},
+  {cat:"高含金量動詞", term:"isolate", zh:"隔離／鎖定變因", ex:"We ran alternating benchmarks to isolate table layout as 70% of load latency."},
+  {cat:"高含金量動詞", term:"uncover", zh:"揭露／挖出隱藏問題", ex:"During UAT, I uncovered an upstream classification flaw that prevented sales commission misreporting."},
+  {cat:"高含金量動詞", term:"rule out", zh:"用證據排除", ex:"We ruled out two proposed redesigns using benchmark test data."},
+  {cat:"高含金量動詞", term:"mitigate", zh:"降低／緩解風險", ex:"Our security review helped mitigate potential data exposure risks."},
+  {cat:"高含金量動詞", term:"reconcile", zh:"對帳／核對一致", ex:"I reconciled Tableau published data sources directly against PostgreSQL snapshots."},
+  {cat:"高含金量動詞", term:"streamline", zh:"精簡優化流程", ex:"Migrating manual Excel reports to Tableau streamlined the accounting team's monthly close."},
+  {cat:"高含金量動詞", term:"govern", zh:"治理／建立制度", ex:"I develop, maintain, and govern the group's BI platform supporting global Finance and Sales."},
+
+  // STAR Connectors
+  {cat:"口說過渡句", term:"To give you some quick context...", zh:"先簡短說明背景...", ex:"To give you some quick context, we had a shared 2.5-million-row Tableau data source used by 98 workbooks."},
+  {cat:"口說過渡句", term:"What made this tricky was...", zh:"這件事最棘手的地方在於...", ex:"What made this tricky was that numbers refresh daily, so yesterday's figures weren't a valid baseline."},
+  {cat:"口說過渡句", term:"I pushed back with data...", zh:"我用數據提出反對意見...", ex:"Instead of jumping into a costly redesign, I pushed back with controlled benchmark data."},
+  {cat:"口說過渡句", term:"The biggest takeaway for me was...", zh:"對我來說最大的收穫是...", ex:"The biggest takeaway for me was to turn every fixed bug into an automated rule so it never returns."}
+];
+
+const STARS = [
+  {
+    id:"S1", title:"98 Workbooks 效能研究，用數據推翻兩個錯誤改版方案",
+    lps:["Dive Deep","Have Backbone; Disagree & Commit","Are Right, A Lot"],
+    S:"A shared 2.5M-row Tableau data source used by 98 workbooks was running slow. Two major architectural redesigns were proposed.",
+    T:"Before investing weeks into a risky redesign, I needed to diagnose what actually caused the latency.",
+    A:"I designed a controlled benchmark study measuring actual browser load times across alternating runs, isolating table layout vs. data volume vs. filters.",
+    R:"Proved table layout accounted for ~70% of load latency and ruled out both proposed redesigns with hard test data, saving weeks of engineering effort.",
+    dive:"追問準備：你怎麼排除伺服器尖峰時段干擾？（答：same time window, alternating runs between old & new versions）"
+  },
+  {
+    id:"S2", title:"Read-only AI + MCP 自動化上板驗證（10+ hr → ~1 hr）",
+    lps:["Invent and Simplify","Bias for Action"],
+    S:"Weekly releases across 3 production Tableau reports (17 views) only tested new features manually because full regression testing took 10+ hours.",
+    T:"Scale QA coverage to 100% of views every week without adding headcount or risking production data security.",
+    A:"I built a modular read-only AI toolkit (Claude + MCP + Python XML static checks) with strict guardrails: read-only wrappers, query timeouts, local-only credentials, and human-in-the-loop approval.",
+    R:"Achieved 17/17 view coverage every release, cutting full checks from 10+ hrs to ~1 hr of review, major validations from 4 weeks to 1 week, and monthly reconciliations from 1 day to 1 hour.",
+    dive:"追問準備：怎麼防止 AI 幻覺？（答：不寫沒跑過的數字，每個數據都要指回快照或 SQL 查詢；根因分類由人判斷）"
+  },
+  {
+    id:"S3", title:"月底排程改寫 set-based SQL（16 hr→40 min）＋ Alteryx 去 OOM",
+    lps:["Deliver Results","Bias for Action"],
+    S:"Two critical month-end Alteryx workflows took 11.5–16 hours and 8+ hours (frequently crashing with out-of-memory errors), delaying Finance close.",
+    T:"Eliminate OOM failures and drastically cut runtime while guaranteeing 100% identical financial numbers.",
+    A:"I analyzed the processing bottlenecks, rewrote the first workflow into set-based SQL in PostgreSQL, and redesigned the second workflow's logic in Alteryx to reduce memory footprint. Then I verified row-level parity against legacy outputs.",
+    R:"Cut runtimes from 11.5–16 hrs to ~40 mins and from 8+ hrs (OOM) to ~6 mins with identical output and zero month-end disruptions.",
+    dive:"追問準備：為什麼一個改 SQL、一個留 Alteryx 重構？（答：依資料流與上下游相依性務實選擇最適合的解方，不為了改而改）"
+  },
+  {
+    id:"S4", title:"上線前攔下 2.7% 運量高估（UAT vs PRD 自動化驗證）",
+    lps:["Insist on the Highest Standards","Earn Trust"],
+    S:"A major upstream data change was scheduled to merge unbilled shipments into our core table; the ticket estimated ~70K new rows.",
+    T:"Verify the change wouldn't corrupt downstream Finance and Sales reporting before go-live.",
+    A:"I ran automated UAT-vs-PRD object dependency diffing and snapshot validation. I spotted that a downstream view read both old and new tables while a cutover flag was computed but never filtered.",
+    R:"Caught a pre-release data logic flaw that would have inflated shipment volume by 2.7% before reaching production, and added dependency diffing to our standard release checklist.",
+    dive:"追問準備：如果沒攔下會怎樣？（答：營運運量與財務 KPI 全面失真，嚴重損害業務對 BI 平台的信任）"
+  },
+  {
+    id:"S5", title:"200+ 排程血緣目錄救回掉單的客戶 CO2 報表",
+    lps:["Customer Obsession","Ownership"],
+    S:"A key client reported their October CO2 emissions report only showed 15 shipments instead of the usual 75–145, with no system error raised.",
+    T:"Find the silent root cause quickly and restore 100% accurate client reporting.",
+    A:"Using the searchable lineage catalog I built via Alteryx REST API (covering 200+ workflows), I traced the workflow to an intermediate file whose upstream job had been retired, causing an inner join to silently drop rows. I rewired it to the data warehouse and reconciled every historical record.",
+    R:"Restored October volume from 15 to 102 shipments with 100% historical parity and eliminated future silent drops.",
+    dive:"追問準備：怎麼防止這種靜默掉單再發生？（答：改接主倉儲 single source of truth + 加入筆數門檻與 Teams 異常告警）"
+  }
+];
+
+const SQL_PHRASES = [
+  "Before I start coding, let me clarify a few edge cases: can there be duplicate IDs, NULL values, or ties in ranking?",
+  "My plan is to use a CTE to aggregate at the right grain first, then apply a window function.",
+  "Let me walk through a quick mental test case — checking division by zero with NULLIF and keeping LEFT JOIN filters in the ON clause.",
+  "For a large production table, I'd filter on the indexed date column early to reduce scan size."
+];
+
+const SQL_QS = [
+  {
+    q:"1. 每站取準時率最低的 Top 2 路線（含並列）",
+    prompt:"Table: deliveries(delivery_id, station_id, route_id, status, delivery_date). Find the top 2 routes per station with the lowest on-time rate (status = 'ON_TIME') in 2026. Include ties.",
+    ans:`WITH route_stats AS (
+  SELECT
+    station_id,
+    route_id,
+    ROUND(100.0 * COUNT(CASE WHEN status = 'ON_TIME' THEN 1 END)
+          / NULLIF(COUNT(*), 0)::numeric, 2) AS otd_pct
+  FROM deliveries
+  WHERE delivery_date >= '2026-01-01' AND delivery_date < '2027-01-01'
+  GROUP BY station_id, route_id
+),
+ranked AS (
+  SELECT *, DENSE_RANK() OVER (PARTITION BY station_id ORDER BY otd_pct ASC) AS rnk
+  FROM route_stats
+)
+SELECT station_id, route_id, otd_pct
+FROM ranked
+WHERE rnk <= 2
+ORDER BY station_id, otd_pct ASC;`
+  },
+  {
+    q:"2. 所有配送站 2026 年準時率（0 筆配送也要列出並補 0）",
+    prompt:"Tables: stations(station_id, region), deliveries(delivery_id, station_id, status, delivery_date). List ALL stations with total deliveries and on-time rate in 2026 (0 if none).",
+    ans:`SELECT
+  s.station_id,
+  s.region,
+  COUNT(d.delivery_id) AS total_deliveries,
+  COALESCE(
+    ROUND(100.0 * COUNT(CASE WHEN d.status = 'ON_TIME' THEN 1 END)
+          / NULLIF(COUNT(d.delivery_id), 0)::numeric, 2),
+    0
+  ) AS otd_pct
+FROM stations s
+LEFT JOIN deliveries d
+  ON s.station_id = d.station_id
+ AND d.delivery_date >= '2026-01-01'
+ AND d.delivery_date <  '2027-01-01'
+GROUP BY s.station_id, s.region
+ORDER BY s.station_id;`
+  },
+  {
+    q:"3. 計算各月貨量與月增率 MoM %",
+    prompt:"Table: shipments(shipment_id, ship_date, volume). Calculate monthly total volume and month-over-month growth % rounded to 2 decimal places.",
+    ans:`WITH monthly AS (
+  SELECT DATE_TRUNC('month', ship_date)::date AS month_start,
+         SUM(volume) AS total_vol
+  FROM shipments
+  GROUP BY 1
+)
+SELECT
+  month_start,
+  total_vol,
+  ROUND(
+    100.0 * (total_vol - LAG(total_vol) OVER (ORDER BY month_start))
+    / NULLIF(LAG(total_vol) OVER (ORDER BY month_start), 0)::numeric,
+    2
+  ) AS mom_pct
+FROM monthly
+ORDER BY month_start;`
+  }
+];
+
+const PLAN = [
+  "Day 1 (12/23) 英文 60 秒自我介紹唸 5 遍＋錄音",
+  "Day 2 (12/24) 練熟 STAR S1（98 workbooks 效能研究）＋ 單字 SQL 區",
+  "Day 3 (12/25) 練熟 STAR S2（AI + MCP 唯讀驗證）＋ 單字 AI 治理區",
+  "Day 4 (12/26) Live SQL 邊寫邊用英文唸思路（3 題）",
+  "Day 5 (12/27) 練熟 STAR S3 & S4（SQL 改寫＋攔下 2.7% 錯帳）",
+  "Day 6 (12/28) 練熟 STAR S5（200+ 血緣目錄救回 CO2 報表）",
+  "Day 7 (12/29) 輕鬆複習：5 個故事開頭與數字各唸 1 遍",
+  "Day 8 (12/30) 畫最後一哩物流 Star Schema 並用英文口頭解釋",
+  "Day 9 (12/31) 練答物流 Case：東京 OTD 掉 5% 怎麼排查",
+  "Day 10 (1/1 連假) 全真模擬面試 #1（找 AI 練 Live SQL + LP 追問）",
+  "Day 11 (1/2 連假) 補讀 Redshift / QuickSight 基礎名詞與類比說法",
+  "Day 12 (1/3 連假) 全真模擬面試 #2（物流建模＋Case＋反問 3 題）",
+  "Day 13 (1/4) 寫 2 題 SQL 維持手感＋5 故事總複習",
+  "Day 14 (1/5) 測試麥克風／網路／視訊，貼 5 關鍵字小抄，早睡！"
+];
+
+// State
+let mastered = JSON.parse(localStorage.getItem("bie_mastered") || "{}");
+let planDone = JSON.parse(localStorage.getItem("bie_plan") || "{}");
+let currentCat = "全部";
+let onlyUnmastered = false;
+let deck = [...VOCAB];
+let idx = 0;
+let flipped = false;
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return alert("此瀏覽器不支援語音朗讀");
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = parseFloat(document.getElementById("rateSelect").value || "0.95");
+  window.speechSynthesis.speak(u);
+}
+
+// Theme
+const themeBtn = document.getElementById("themeBtn");
+if (localStorage.getItem("bie_theme") === "dark") {
+  document.documentElement.setAttribute("data-theme", "dark");
+  themeBtn.textContent = "☀️ 淺色";
+}
+themeBtn.onclick = () => {
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+  localStorage.setItem("bie_theme", isDark ? "light" : "dark");
+  themeBtn.textContent = isDark ? "🌙 深色" : "☀️ 淺色";
+};
+
+// Tabs
+document.querySelectorAll(".tab").forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    document.getElementById("tab-" + t.dataset.tab).classList.add("active");
+  };
+});
+
+// Categories
+const cats = ["全部", ...new Set(VOCAB.map(v => v.cat))];
+const catPills = document.getElementById("catPills");
+function renderCats() {
+  catPills.innerHTML = "";
+  cats.forEach(c => {
+    const b = document.createElement("button");
+    b.className = "pill" + (c === currentCat ? " active" : "");
+    b.textContent = c;
+    b.onclick = () => { currentCat = c; rebuildDeck(); renderCats(); };
+    catPills.appendChild(b);
+  });
+}
+
+function rebuildDeck() {
+  deck = VOCAB.filter(v => (currentCat === "全部" || v.cat === currentCat) && (!onlyUnmastered || !mastered[v.term]));
+  idx = 0; flipped = false;
+  renderCard();
+}
+
+function updateProgress() {
+  const done = VOCAB.filter(v => mastered[v.term]).length;
+  document.getElementById("masteryText").textContent = `熟練進度：${done} / ${VOCAB.length} 個單字`;
+  document.getElementById("progressFill").style.width = Math.round(100 * done / VOCAB.length) + "%";
+}
+
+function renderCard() {
+  updateProgress();
+  if (!deck.length) {
+    document.getElementById("fCat").textContent = "🎉 完成";
+    document.getElementById("fTerm").textContent = "這個分類已全部熟練！";
+    document.getElementById("fZh").classList.add("hidden");
+    document.getElementById("fEx").classList.add("hidden");
+    document.getElementById("fHint").textContent = "點「只練未熟練」取消篩選即可複習全部";
+    return;
+  }
+  const item = deck[idx];
+  document.getElementById("fCat").textContent = `${item.cat} · ${idx + 1} / ${deck.length}`;
+  document.getElementById("fTerm").textContent = item.term;
+  document.getElementById("fZh").textContent = item.zh;
+  document.getElementById("fEx").textContent = item.ex;
+  document.getElementById("fZh").classList.toggle("hidden", !flipped);
+  document.getElementById("fEx").classList.toggle("hidden", !flipped);
+  document.getElementById("fHint").classList.toggle("hidden", flipped);
+  const mb = document.getElementById("masterBtn");
+  mb.textContent = mastered[item.term] ? "✅ 已熟練（取消）" : "✅ 標記已熟練";
+}
+
+document.getElementById("flashCard").onclick = () => { if (!deck.length) return; flipped = !flipped; renderCard(); };
+document.getElementById("prevBtn").onclick = () => { if (!deck.length) return; idx = (idx - 1 + deck.length) % deck.length; flipped = false; renderCard(); };
+document.getElementById("nextBtn").onclick = () => { if (!deck.length) return; idx = (idx + 1) % deck.length; flipped = false; renderCard(); };
+document.getElementById("speakTermBtn").onclick = () => { if (deck.length) speak(deck[idx].term); };
+document.getElementById("speakExBtn").onclick = () => { if (deck.length) speak(deck[idx].ex); };
+document.getElementById("masterBtn").onclick = () => {
+  if (!deck.length) return;
+  const k = deck[idx].term;
+  if (mastered[k]) delete mastered[k]; else mastered[k] = true;
+  localStorage.setItem("bie_mastered", JSON.stringify(mastered));
+  if (onlyUnmastered) rebuildDeck(); else renderCard();
+};
+document.getElementById("toggleUnmasteredBtn").onclick = (e) => {
+  onlyUnmastered = !onlyUnmastered;
+  e.target.classList.toggle("active", onlyUnmastered);
+  rebuildDeck();
+};
+document.getElementById("shuffleBtn").onclick = () => {
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  idx = 0; flipped = false; renderCard();
+};
+
+// Full list
+function renderList(q = "") {
+  const kw = q.trim().toLowerCase();
+  const listEl = document.getElementById("vocabList");
+  const filtered = VOCAB.filter(v => !kw || v.term.toLowerCase().includes(kw) || v.zh.includes(kw) || v.ex.toLowerCase().includes(kw) || v.cat.toLowerCase().includes(kw));
+  listEl.innerHTML = filtered.map((v, i) => `
+    <div class="vocab-row">
+      <div>
+        <div><span class="vocab-term">${v.term}</span><span class="vocab-zh">${v.zh}</span> <span class="small-muted">[${v.cat}]</span></div>
+        <div class="vocab-ex">${v.ex}</div>
+      </div>
+      <button onclick="speak(VOCAB[${VOCAB.indexOf(v)}].ex)" title="朗讀例句">🔊</button>
+    </div>
+  `).join("");
+}
+document.getElementById("searchBox").oninput = e => renderList(e.target.value);
+
+// STAR & Timer
+let sec = 120, timerId = null;
+function drawTimer() {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+}
+document.getElementById("startTimerBtn").onclick = (e) => {
+  if (timerId) { clearInterval(timerId); timerId = null; e.target.textContent = "▶ 繼續"; return; }
+  e.target.textContent = "⏸ 暫停";
+  timerId = setInterval(() => {
+    if (sec > 0) { sec--; drawTimer(); } else { clearInterval(timerId); timerId = null; e.target.textContent = "▶ 開始計時"; }
+  }, 1000);
+};
+document.getElementById("resetTimerBtn").onclick = () => {
+  clearInterval(timerId); timerId = null; sec = 120; drawTimer();
+  document.getElementById("startTimerBtn").textContent = "▶ 開始計時";
+};
+
+document.getElementById("starContainer").innerHTML = STARS.map((s, i) => `
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <div style="margin-bottom:4px;">${s.lps.map(l => `<span class="star-tag">${l}</span>`).join("")}</div>
+        <h3 style="margin:2px 0 6px;">${s.id}：${s.title}</h3>
+      </div>
+      <button class="btn-primary" onclick="speak(STARS[${i}].S + ' ' + STARS[${i}].T + ' ' + STARS[${i}].A + ' ' + STARS[${i}].R)">🔊 聽整段</button>
+    </div>
+    <div class="star-grid">
+      <div class="star-item"><b>Situation:</b> ${s.S}</div>
+      <div class="star-item"><b>Task:</b> ${s.T}</div>
+      <div class="star-item"><b>Action:</b> ${s.A}</div>
+      <div class="star-item"><b>Result:</b> ${s.R}</div>
+    </div>
+    <div class="dive-deep">🔍 <b>${s.dive}</b></div>
+  </div>
+`).join("");
+
+// SQL tab
+document.getElementById("sqlPhrases").innerHTML = SQL_PHRASES.map((p, i) => `
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:13.5px;">
+    <span>${i + 1}. ${p}</span>
+    <button onclick="speak(SQL_PHRASES[${i}])">🔊</button>
+  </div>
+`).join("");
+
+document.getElementById("sqlContainer").innerHTML = SQL_QS.map((item, i) => `
+  <div class="card">
+    <h3 style="margin:0 0 6px;">${item.q}</h3>
+    <p style="margin:0 0 10px;font-size:14px;color:var(--muted);">${item.prompt}</p>
+    <button class="btn-amber" onclick="document.getElementById('sql-ans-${i}').classList.toggle('hidden')">👁️ 顯示 / 隱藏 PostgreSQL 解答</button>
+    <pre id="sql-ans-${i}" class="hidden">${item.ans.replace(/</g,"&lt;")}</pre>
+  </div>
+`).join("");
+
+// 14-day plan
+function renderPlan() {
+  document.getElementById("planContainer").innerHTML = PLAN.map((p, i) => `
+    <label class="check-row">
+      <input type="checkbox" ${planDone[i] ? "checked" : ""} onchange="togglePlan(${i})">
+      <span class="${planDone[i] ? "done-text" : ""}">${p}</span>
+    </label>
+  `).join("");
+}
+window.togglePlan = (i) => {
+  planDone[i] = !planDone[i];
+  localStorage.setItem("bie_plan", JSON.stringify(planDone));
+  renderPlan();
+};
+
+renderCats();
+rebuildDeck();
+renderList();
+renderPlan();
+</script>
+</body>
+</html>
