@@ -150,7 +150,8 @@
 </header>
 
 <div class="tabs">
-  <button class="tab active" data-tab="flash">🃏 單字閃卡＋朗讀</button>
+  <button class="tab active" data-tab="intro">👋 自我介紹</button>
+  <button class="tab" data-tab="flash">🃏 單字閃卡＋朗讀</button>
   <button class="tab" data-tab="list">📖 全部單字表</button>
   <button class="tab" data-tab="star">🎙️ 5 大 STAR 故事</button>
   <button class="tab" data-tab="sql">⚡ Live SQL 口說</button>
@@ -158,8 +159,24 @@
 </div>
 
 <main>
+  <!-- TAB 0: SELF INTRO -->
+  <section id="tab-intro" class="panel active">
+    <div class="timer-box">
+      <div>
+        <div style="font-size:12.5px;color:var(--muted);font-weight:600;">自我介紹 60 秒黃金計時器（聚焦：BI 開發 ＋ AI 加速工作）</div>
+        <div class="timer-num" id="introTimerDisplay">01:00</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-primary" id="speakFullIntroBtn">🔊 聽完整 60 秒</button>
+        <button class="btn-amber" id="startIntroTimerBtn">▶ 開始計時</button>
+        <button id="resetIntroTimerBtn">↺ 重設</button>
+      </div>
+    </div>
+    <div id="introContainer"></div>
+  </section>
+
   <!-- TAB 1: FLASHCARDS -->
-  <section id="tab-flash" class="panel active">
+  <section id="tab-flash" class="panel">
     <div class="card" style="padding:14px 18px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <span class="small-muted" id="masteryText">熟練進度：0 / 0</span>
@@ -233,6 +250,29 @@
 </main>
 
 <script>
+const INTRO_PARTS = [
+  {
+    label: "1. 開場定位（~10 秒）",
+    zh: "我是 Calvin，台北 5 年 BI 開發／資料建模／ETL 自動化經驗，具備 Big 4 審計與英國 BA 碩士背景。",
+    en: "Hi, I'm Calvin. Thanks for having me today. I'm a Business Intelligence Engineer based in Taipei with 5 years of experience in BI development, data modeling, and ETL automation across logistics, manufacturing, and e-commerce — backed by a Big 4 audit background and a UK Master's in Business Analytics."
+  },
+  {
+    label: "2. 專注 BI 開發與效能優化（~20 秒）",
+    zh: "現職全球貨代 Morrison Express，負責 PostgreSQL / Alteryx / Tableau 平台開發與效能調校：月底排程 11+ hr → 40 min，即時帳單 SQL 12 min → 5s。",
+    en: "Currently at Morrison Express, a global freight forwarder, I build and govern our PostgreSQL, Alteryx, and Tableau platform supporting global Finance and Sales teams. On the development side, I focus on scalable data models and performance optimization — such as rewriting a month-end workflow into set-based SQL to cut runtime from over 11 hours to 40 minutes, and tuning live Tableau billing queries from 12 minutes down to 5 seconds."
+  },
+  {
+    label: "3. 如何用 AI 加速 BI 工程與品質把關（~20 秒）",
+    zh: "近期專注用唯讀 AI（Claude + MCP）串接 Alteryx API、PostgreSQL 與 Tableau（搭配嚴格資安護欄與人工審核）：週度驗證 10+ hr → 1 hr、上線前攔下 2.7% 運量錯帳、建立 200+ 排程血緣目錄。",
+    en: "More recently, I've focused on using AI to accelerate our BI engineering and QA workflows. I built a modular, read-only AI toolkit connecting Claude and MCP to Alteryx Server API, PostgreSQL, and Tableau Cloud — with strict security guardrails and human-in-the-loop review. That cut our weekly Tableau release checks from over 10 hours to about 1 hour, automated UAT-vs-PRD validation to catch a 2.7% shipment volume flaw before release, and mapped over 200 scheduled workflows into a searchable lineage catalog."
+  },
+  {
+    label: "4. 為什麼想加入 Amazon JP OPS STAR（~10 秒）",
+    zh: "結合最後一哩物流、動手 BI 開發與實務 AI 落地，完全對口，且完全願意搬遷日本。",
+    en: "I'm really excited about the JP OPS STAR role in Tokyo because it sits right at the intersection of last-mile logistics, hands-on BI engineering, and practical AI adoption — and I'm fully open to relocating to Japan."
+  }
+];
+
 const VOCAB = [
   // SQL
   {cat:"SQL & 效能", term:"granularity / grain", zh:"顆粒度（每列代表什麼）", ex:"First, let me confirm the grain of the table — is it one row per shipment or per line item?"},
@@ -642,6 +682,39 @@ window.togglePlan = (i) => {
   localStorage.setItem("bie_plan", JSON.stringify(planDone));
   renderPlan();
 };
+
+// Intro tab & 60s timer
+let introSec = 60, introTimerId = null;
+function drawIntroTimer() {
+  const m = String(Math.floor(introSec / 60)).padStart(2, "0");
+  const s = String(introSec % 60).padStart(2, "0");
+  document.getElementById("introTimerDisplay").textContent = `${m}:${s}`;
+}
+document.getElementById("startIntroTimerBtn").onclick = (e) => {
+  if (introTimerId) { clearInterval(introTimerId); introTimerId = null; e.target.textContent = "▶ 繼續"; return; }
+  e.target.textContent = "⏸ 暫停";
+  introTimerId = setInterval(() => {
+    if (introSec > 0) { introSec--; drawIntroTimer(); }
+    else { clearInterval(introTimerId); introTimerId = null; e.target.textContent = "▶ 開始計時"; }
+  }, 1000);
+};
+document.getElementById("resetIntroTimerBtn").onclick = () => {
+  clearInterval(introTimerId); introTimerId = null; introSec = 60; drawIntroTimer();
+  document.getElementById("startIntroTimerBtn").textContent = "▶ 開始計時";
+};
+document.getElementById("speakFullIntroBtn").onclick = () => {
+  speak(INTRO_PARTS.map(p => p.en).join(" "));
+};
+document.getElementById("introContainer").innerHTML = INTRO_PARTS.map((p, i) => `
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+      <span class="star-tag" style="margin:0;font-size:12.5px;">${p.label}</span>
+      <button class="btn-primary" onclick="speak(INTRO_PARTS[${i}].en)">🔊 唸這段</button>
+    </div>
+    <p style="margin:0 0 10px;font-size:15.5px;line-height:1.65;">${p.en}</p>
+    <div style="font-size:13.5px;color:var(--muted);background:var(--bg);padding:8px 12px;border-radius:8px;">💡 ${p.zh}</div>
+  </div>
+`).join("");
 
 renderCats();
 rebuildDeck();
