@@ -399,7 +399,40 @@ const VOCAB = [
   {cat:"Amazon 物流", term:"first-attempt delivery rate", zh:"首次投遞成功率", ex:"Tracking first-attempt delivery rate helps identify address quality or routing issues in last-mile ops."},
   {cat:"Amazon 物流", term:"cut-off time", zh:"截單／收件截止時間", ex:"Missing the fulfillment center cut-off time cascades into late last-mile deliveries the next day."},
   {cat:"Amazon 物流", term:"peak season / volume surge", zh:"旺季／爆量期", ex:"During peak season volume surges, pipeline stability and low-latency dashboards become mission-critical."},
-  {cat:"Amazon 物流", term:"tail latency (P95 / P99)", zh:"長尾延遲（最慢 5% 的情況）", ex:"Averages can hide problems, so I track median and P95 delivery times to catch worst-case delays."}
+  {cat:"Amazon 物流", term:"tail latency (P95 / P99)", zh:"長尾延遲（最慢 5% 的情況）", ex:"Averages can hide problems, so I track median and P95 delivery times to catch worst-case delays."},
+
+  // Live SQL 口語 & 工作協作補充
+  {cat:"SQL & 效能", term:"aggregate by / group by", zh:"依…彙總／分組", ex:"First, I'll aggregate revenue by category and product ID inside a CTE."},
+  {cat:"SQL & 效能", term:"filter out", zh:"過濾掉／排除", ex:"We need to filter out canceled orders before calculating on-time delivery rate."},
+  {cat:"SQL & 效能", term:"cast to numeric", zh:"轉型成數值型態", ex:"In PostgreSQL, I'll cast the ratio to numeric before applying ROUND."},
+  {cat:"SQL & 效能", term:"self-join", zh:"自我關聯（同表 Join 自己）", ex:"We can solve this with a self-join, or more cleanly with LEAD in a window function."},
+  {cat:"SQL & 效能", term:"primary key / foreign key", zh:"主鍵／外鍵", ex:"The fact table links to each dimension table via surrogate foreign keys."},
+  {cat:"SQL & 效能", term:"count distinct", zh:"不重複計數", ex:"I'll use COUNT DISTINCT on user_id so repeat orders don't double-count customers."},
+  {cat:"SQL & 效能", term:"ascending / descending", zh:"由小到大／由大到小排序", ex:"I'll order by category ascending and total revenue descending."},
+  {cat:"溝通 & 排查", term:"stakeholder", zh:"利害關係人（業務／主管）", ex:"I partner closely with Finance, Sales, and FP&A stakeholders to gather requirements."},
+  {cat:"溝通 & 排查", term:"requirement gathering", zh:"需求訪談與蒐集", ex:"During requirement gathering, I clarify the exact metric definition and update frequency."},
+  {cat:"溝通 & 排查", term:"workaround", zh:"暫時替代方案／權宜之計", ex:"I provided a quick workaround first, then fixed the root cause in the data warehouse."},
+  {cat:"溝通 & 排查", term:"turnaround time", zh:"處理週期／交付時間", ex:"Automating validation cut our turnaround time for major data checks from 4 weeks to 1 week."},
+  {cat:"溝通 & 排查", term:"manual effort", zh:"人工耗時／手動工時", ex:"Our goal was to eliminate repetitive manual effort without sacrificing data accuracy."},
+  {cat:"溝通 & 排查", term:"handoff", zh:"跨組交接", ex:"Putting a live status card at the top of each Jira ticket made DE-to-BI handoffs seamless."},
+  {cat:"溝通 & 排查", term:"rollout", zh:"推廣上線／導入", ex:"Before the team rollout of Tableau Data Apps, I ran a security check and flagged a session risk."},
+  {cat:"溝通 & 排查", term:"maintainability", zh:"可維護性", ex:"Keeping the validation rules in YAML config files significantly improved long-term maintainability."},
+
+  // 口說順暢連接詞（流暢度救星！）
+  {cat:"口說連接詞", term:"Sure, let me walk you through that.", zh:"好，讓我一步步帶你看一下。", ex:"Sure, let me walk you through how I diagnosed that 16-hour workflow bottleneck."},
+  {cat:"口說連接詞", term:"That's a great question — let me take a second...", zh:"好問題，讓我花一秒整理架構…", ex:"That's a great question — let me take a second to structure my approach."},
+  {cat:"口說連接詞", term:"To put it simply, ...", zh:"簡單來說…", ex:"To put it simply, the view was reading both the old and new tables without a cutover filter."},
+  {cat:"口說連接詞", term:"There are two main parts to this...", zh:"這主要有兩部分…", ex:"There are two main parts to this: first, checking data integrity; second, slicing by station."},
+  {cat:"口說連接詞", term:"On the technical side... On the business side...", zh:"技術面上…商業面上…", ex:"On the technical side, it cut runtime by 95%; on the business side, Finance closed on time."},
+  {cat:"口說連接詞", term:"On top of that, ...", zh:"除此之外…（比 Also 更自然）", ex:"On top of that, every bug we caught became an automated rule for future releases."},
+  {cat:"口說連接詞", term:"Which meant that...", zh:"這代表…（超好用因果銜接）", ex:"The upstream job was retired, which meant the inner join silently dropped 85% of shipments."},
+  {cat:"口說連接詞", term:"That said, ...", zh:"話雖如此，不過…（道地轉折）", ex:"PostgreSQL is my main stack; that said, Redshift shares the same SQL foundation."},
+  {cat:"口說連接詞", term:"Instead of [X], I [Y].", zh:"我沒有直接做 X，而是先做 Y", ex:"Instead of jumping into a risky redesign, I ran controlled browser benchmarks first."},
+  {cat:"口說連接詞", term:"What I mean by that is...", zh:"我的意思是…（卡詞補充救星）", ex:"What I mean by that is we never let AI write to production or guess numbers."},
+  {cat:"口說連接詞", term:"Let me rephrase that...", zh:"我換個方式說…（講卡住時自然重來）", ex:"Let me rephrase that — the key bottleneck wasn't row count, it was the dashboard layout."},
+  {cat:"口說連接詞", term:"More specifically, ...", zh:"更具體來說…", ex:"More specifically, we enforced a read-only database role and a 5-second lock-wait cap."},
+  {cat:"口說連接詞", term:"So overall, ...", zh:"所以總體來說…（自然收尾）", ex:"So overall, that helped one person run a full QA process across 17 views every week."},
+  {cat:"口說連接詞", term:"Does that answer your question, or would you like me to dive deeper?", zh:"這樣有回答到嗎，還是想針對哪部分再深入聊？（神級結尾）", ex:"Does that answer your question, or would you like me to dive deeper into any part?"}
 ];
 
 const QA_LIST = [
@@ -407,73 +440,129 @@ const QA_LIST = [
     cat: "動機與背景",
     q: "1. Why Amazon? Why JP OPS STAR in Tokyo?",
     zh: "重點：三個切入點「最後一哩物流延續現職」＋「重視 GenAI 與自動化文化」＋「規模與端到端 BI 開發」。",
-    a: "There are three main reasons. First, I currently work in global freight logistics at Morrison Express, so moving into Amazon's last-mile delivery network in Japan feels like a natural next step at a much larger scale. Second, the JP OPS STAR JD specifically highlights combining hands-on BI engineering with GenAI workflows — which is exactly what I've been building over the past year with my read-only AI validation toolkit. Finally, I love Amazon's data-driven culture and Dive Deep mindset, and I'm excited about relocating to Tokyo."
+    short: "I currently build BI systems for global freight logistics, so Amazon's last-mile network in Japan is a natural next step at much larger scale. On top of that, JP OPS STAR combines hands-on BI engineering with practical GenAI workflows — which is exactly what I've been building over the past year.",
+    standard: "There are three main reasons. First, I currently work in global freight logistics at Morrison Express, so moving into Amazon's last-mile delivery network in Japan feels like a natural next step at a much larger scale. Second, the JP OPS STAR JD specifically highlights combining hands-on BI engineering with GenAI workflows — which is exactly what I've been building over the past year with my read-only AI validation toolkit. Finally, I love Amazon's data-driven culture and Dive Deep mindset, and I'm excited about relocating to Tokyo.",
+    deep: "If asked 'Why Tokyo specifically?': I've always enjoyed working in multicultural, global environments — from studying in the UK to working on-site in the U.S. and supporting global offices. Tokyo offers a great mix of global tech scale, operational excellence, and proximity to my home in Taipei, so relocating is a very realistic long-term move for me."
   },
   {
     cat: "動機與背景",
     q: "2. Why are you looking to leave your current role?",
     zh: "重點：完全不抱怨現職！強調「已把平台建穩、想挑戰更大規模數據與國際工程團隊」。",
-    a: "I've really enjoyed my time at Morrison Express — I've been able to own our BI platform end-to-end, optimize major bottlenecks, and introduce AI-assisted QA. Now I'm looking to take on a larger scale of data, collaborate more closely with specialized data engineering and science teams, and grow in a global tech environment like Amazon."
+    short: "I've really enjoyed owning our BI platform end-to-end at Morrison Express, and now that our core workflows and QA automation are stable, I'm ready to challenge myself with larger data scale and a specialized global engineering team.",
+    standard: "I've really enjoyed my time at Morrison Express — I've been able to own our BI platform end-to-end, optimize major bottlenecks, and introduce AI-assisted QA. Now I'm looking to take on a larger scale of data, collaborate more closely with specialized data engineering and science teams, and grow in a global tech environment like Amazon.",
+    deep: "If asked 'What do you want more of in your next role?': Two things — first, working at true cloud-warehouse scale with millions of daily events; second, collaborating with data engineers and scientists on end-to-end analytics and GenAI solutions rather than being a solo BI maintainer."
   },
   {
     cat: "技術深度",
     q: "3. You mainly use PostgreSQL/Oracle and Tableau — how would you ramp up on AWS Redshift and QuickSight?",
     zh: "重點：大方承認主力＋強調底層原理相通（Redshift 基於 Postgres、SPICE 類似 Tableau Extract）＋點出 GCP Side Project 雲端實作經驗。",
-    a: "While my day-to-day stack is PostgreSQL, Oracle, and Tableau, the core foundations transfer directly. Redshift shares PostgreSQL's SQL syntax, and concepts like execution plan tuning, partitioning, and avoiding fan-out joins are universal — I'd mainly focus on Redshift-specific tuning like distribution keys and sort keys. Similarly, QuickSight's SPICE engine works very much like Tableau published extracts. I've also built a cloud data pipeline on GCP with Docker and Python as a side project, so I'm very comfortable picking up AWS services quickly."
+    short: "Redshift shares PostgreSQL's SQL foundation, and QuickSight's SPICE engine works very similarly to Tableau extracts. Since I already do execution plan tuning, dimensional modeling, and cloud pipeline work in Python/Docker, my learning curve to AWS will be very short.",
+    standard: "While my day-to-day stack is PostgreSQL, Oracle, and Tableau, the core foundations transfer directly. Redshift shares PostgreSQL's SQL syntax, and concepts like execution plan tuning, partitioning, and avoiding fan-out joins are universal — I'd mainly focus on Redshift-specific tuning like distribution keys and sort keys. Similarly, QuickSight's SPICE engine works very much like Tableau published extracts. I've also built a cloud data pipeline on GCP with Docker and Python as a side project, so I'm very comfortable picking up AWS services quickly.",
+    deep: "If asked 'What Redshift concepts would you check first for a slow query?': I'd check the EXPLAIN plan for data redistribution across nodes — verifying whether join keys match the DISTKEY, whether date filters leverage the SORTKEY for zone-map pruning, and whether we're avoiding SELECT * on columnar tables."
   },
   {
     cat: "物流 Case Study",
     q: "4. Tokyo's On-Time Delivery (OTD) rate dropped 5% this week. How would you investigate?",
     zh: "重點：經典 4 步排查框架！①先查資料管線有沒有壞 ②拆維度看局部還是全面 ③追上游 FC 還是下游配送站 ④看外部因素（爆量／天氣／運力）。",
-    a: "I'd take a structured, four-step approach. First, verify data integrity — check if the drop is a real operational issue or a pipeline bug, such as late refreshes, duplicate rows, or a definition change. Second, slice the metric by delivery station, carrier, route, and package type to see whether the drop is localized to one hub or systemic across Tokyo. Third, trace the timeline upstream vs. downstream — did packages leave the fulfillment center late, or did delays happen during last-mile routing and first-attempt delivery? Fourth, cross-check operational context like a sudden volume surge, staffing gaps, or severe weather, then present the isolated root cause with quantified impact."
+    short: "First, I'd verify it's not a data pipeline or definition bug. Second, I'd slice by delivery station, carrier, and route to see if it's localized or systemic. Third, I'd isolate whether delays started upstream at the fulfillment center or downstream in last-mile delivery, and cross-check volume surges or weather.",
+    standard: "I'd take a structured, four-step approach. First, verify data integrity — check if the drop is a real operational issue or a pipeline bug, such as late refreshes, duplicate rows, or a definition change. Second, slice the metric by delivery station, carrier, route, and package type to see whether the drop is localized to one hub or systemic across Tokyo. Third, trace the timeline upstream vs. downstream — did packages leave the fulfillment center late, or did delays happen during last-mile routing and first-attempt delivery? Fourth, cross-check operational context like a sudden volume surge, staffing gaps, or severe weather, then present the isolated root cause with quantified impact.",
+    deep: "If asked 'How would you check if it's a data bug first?': I'd compare row counts and NULL rates against the 4-week rolling baseline, check ETL job completion timestamps, and reconcile a sample of delayed package IDs directly against the source tracking logs."
   },
   {
     cat: "技術深度",
     q: "5. How would you design a Star Schema for last-mile delivery reporting?",
     zh: "重點：先定 Grain（每筆包裹配送 1 列），再講 Fact 表指標（時效、成本、是否準時），最後列 Dimension 表（日期、站點、路線、承運商）。",
-    a: "First, I'd define the grain: one row per package delivery attempt or per completed shipment, depending on whether we track re-attempts. The central fact table, fact_deliveries, would store foreign keys plus measurable metrics like promised_time, actual_delivery_time, transit_duration, delivery_cost, and an is_on_time flag. Around it, I'd build dimension tables: dim_date, dim_station, dim_fulfillment_center, dim_route, dim_carrier, and dim_package_type. I'd partition the fact table by delivery_date for fast time-range queries and add pre-aggregated daily summary tables for executive dashboards."
+    short: "I'd set the grain at one row per delivery attempt in fact_deliveries — storing promised time, actual delivery time, cost, and an on-time flag — surrounded by dim_date, dim_station, dim_fc, dim_route, and dim_carrier, partitioned by delivery_date.",
+    standard: "First, I'd define the grain: one row per package delivery attempt or per completed shipment, depending on whether we track re-attempts. The central fact table, fact_deliveries, would store foreign keys plus measurable metrics like promised_time, actual_delivery_time, transit_duration, delivery_cost, and an is_on_time flag. Around it, I'd build dimension tables: dim_date, dim_station, dim_fulfillment_center, dim_route, dim_carrier, and dim_package_type. I'd partition the fact table by delivery_date for fast time-range queries and add pre-aggregated daily summary tables for executive dashboards.",
+    deep: "If asked 'How do you handle a station changing regions over time?': I'd use Slowly Changing Dimension Type 2 (SCD Type 2) with effective_start_date, effective_end_date, and a surrogate key on dim_station, so historical OTD reports stay accurate under the old region while current reports reflect the new one."
   },
   {
     cat: "技術深度",
     q: "6. How do you diagnose and optimize a slow Tableau dashboard?",
     zh: "重點：直接帶出你真實的 98 workbooks 效能研究＋SQL 12min→5s＋Context Filter 實測！",
-    a: "I always measure before changing anything. First, I isolate where the latency lives — query execution vs. Tableau rendering vs. data transfer. On the database side, I check execution plans and push heavy aggregations or joins into SQL — for example, I tuned four live billing queries from over 12 minutes down to 5 seconds. On the Tableau side, I look at table layout, mark counts, LOD expressions, and filter order. In my performance study on a 2.5M-row data source used by 98 workbooks, controlled browser timing proved table layout caused 70% of latency, which let us rule out two unnecessary redesigns."
+    short: "I measure first to separate database query time from Tableau rendering time. I push heavy joins and aggregations into SQL (I've tuned live queries from 12+ min to 5s), and on the Tableau side I optimize table layout, mark counts, LODs, and context filters.",
+    standard: "I always measure before changing anything. First, I isolate where the latency lives — query execution vs. Tableau rendering vs. data transfer. On the database side, I check execution plans and push heavy aggregations or joins into SQL — for example, I tuned four live billing queries from over 12 minutes down to 5 seconds. On the Tableau side, I look at table layout, mark counts, LOD expressions, and filter order. In my performance study on a 2.5M-row data source used by 98 workbooks, controlled browser timing proved table layout caused 70% of latency, which let us rule out two unnecessary redesigns.",
+    deep: "If asked 'Why be careful with Context Filters?': Because in Tableau's order of operations, context filters run before FIXED LOD calculations. Whenever I convert a date filter to a context filter for speed, I run a row-by-row hash comparison against the archived workbook to verify zero numerical drift."
   },
   {
     cat: "技術深度",
     q: "7. How do you ensure data quality and prevent bad numbers from reaching executives?",
     zh: "重點：審計思維＋自動化！上線前依賴比對、靜態檢查、同日快照比對、每個 Bug 變成永久規則。",
-    a: "Coming from a Big 4 audit background, I treat data quality as an engineering system rather than manual spot-checking. Before releases, I run automated UAT-vs-PRD object dependency diffs and snapshot comparisons — which caught a pre-release data logic flaw that would have inflated shipment volume by 2.7%. For Tableau, I built Python XML static checks and before-and-after snapshots across all 17 views. Most importantly, every bug we catch becomes an automated rule or regression test so it never ships twice."
+    short: "I treat data quality as an automated system: pre-release UAT-vs-PRD dependency diffs, same-day before/after snapshots, Python workbook checks, and turning every bug we find into a permanent regression rule.",
+    standard: "Coming from a Big 4 audit background, I treat data quality as an engineering system rather than manual spot-checking. Before releases, I run automated UAT-vs-PRD object dependency diffs and snapshot comparisons — which caught a pre-release data logic flaw that would have inflated shipment volume by 2.7%. For Tableau, I built Python XML static checks and before-and-after snapshots across all 17 views. Most importantly, every bug we catch becomes an automated rule or regression test so it never ships twice.",
+    deep: "If asked 'How do you compare before/after when daily data keeps changing?': Two techniques — first, pull both snapshots on the same day with explicit fixed date parameters instead of moving defaults; second, test invariant rules like 'Top N plus Other must equal the exact grand total'."
   },
   {
     cat: "AI 實戰",
     q: "8. How do you prevent AI hallucinations and data leaks when using AI in BI?",
     zh: "重點：你的殺手鐧！四條安全原則：強制唯讀、帳密不出本機、每個數字必指回實際查詢、人工把關對外動作。",
-    a: "Security and grounding come first. In my BI toolkit, I enforce four strict guardrails: first, every database and API connection is strictly read-only with query timeouts and lock-wait caps. Second, credentials stay local and metadata-first workflows avoid sending sensitive raw data externally. Third, to prevent hallucinations, every number in a validation report must trace back to an actual executed SQL query or snapshot — AI never guesses figures. Fourth, human-in-the-loop review is required before any Jira comment, alert, or production publish."
+    short: "Four guardrails: strictly read-only DB/API wrappers, local-only credentials with metadata-first workflows, every number in a report must trace back to an executed query, and human-in-the-loop approval before any external action.",
+    standard: "Security and grounding come first. In my BI toolkit, I enforce four strict guardrails: first, every database and API connection is strictly read-only with query timeouts and lock-wait caps. Second, credentials stay local and metadata-first workflows avoid sending sensitive raw data externally. Third, to prevent hallucinations, every number in a validation report must trace back to an actual executed SQL query or snapshot — AI never guesses figures. Fourth, human-in-the-loop review is required before any Jira comment, alert, or production publish.",
+    deep: "If asked 'Give an example where AI got something wrong': Once AI prematurely attributed zero-cost rows to an operations entry error, when the real root cause was a stored procedure overwrite. Since then, our rule is that AI only presents verified numbers and evidence — humans own root-cause classification."
   },
   {
     cat: "Amazon LP 行為題",
     q: "9. Tell me about a time you disagreed with a stakeholder or teammate. (Have Backbone)",
     zh: "重點：用 S1（98 workbooks 效能研究）打這題最無敵！不靠爭吵，靠客觀實驗數據說服對方。",
-    a: "When our shared 2.5-million-row Tableau data source became slow across 98 workbooks, two major architectural redesigns were proposed that would have taken weeks of work. I wasn't convinced data volume was the real culprit, so instead of arguing opinions, I asked for time to run controlled browser benchmarks. By alternating test runs in the same time window, I isolated table layout as ~70% of load latency and proved neither redesign would solve the bottleneck. The team agreed with the data, saving weeks of engineering effort and focusing on layout optimization instead."
+    short: "When two costly redesigns were proposed for a slow 2.5M-row Tableau data source, I pushed back with controlled browser benchmarks. The data proved table layout caused ~70% of latency, so the team agreed to drop both redesigns and saved weeks of work.",
+    standard: "When our shared 2.5-million-row Tableau data source became slow across 98 workbooks, two major architectural redesigns were proposed that would have taken weeks of work. I wasn't convinced data volume was the real culprit, so instead of arguing opinions, I asked for time to run controlled browser benchmarks. By alternating test runs in the same time window, I isolated table layout as ~70% of load latency and proved neither redesign would solve the bottleneck. The team agreed with the data, saving weeks of engineering effort and focusing on layout optimization instead.",
+    deep: "If asked 'What if the team had still insisted on their redesign?': Once all data is on the table, if leadership still decides to proceed for broader strategic reasons, I'd disagree and commit — aligning on clear success metrics so we could measure whether the redesign actually delivered."
   },
   {
     cat: "Amazon LP 行為題",
     q: "10. Tell me about a mistake you made and what you learned from it. (Earn Trust)",
-    zh: "重點：用你作品集裡的真實教訓（UAT/PRD 設到同一個環境 或 比對到已更新的 PRD）→ 主動承認、立刻修正、寫成系統防呆！Amazon 超愛這題！",
-    a: "Early on while building our UAT-vs-PRD validation script, I merged both environment configs into one file. Duplicate keys silently overwrote each other, so both sides connected to UAT and reported a 'perfect match' without throwing an error. Once I noticed the numbers looked suspiciously identical, I immediately flagged it, reran the true comparison against archived production data, and corrected the Jira record. More importantly, I redesigned the wrapper to require separate config files per environment and enforce hostname checks for 'uat' and 'prd'. It taught me that a check is only as good as its baseline."
+    zh: "重點：用你作品集裡的真實教訓（UAT/PRD 設到同一個環境）→ 主動承認、立刻修正、寫成系統防呆！Amazon 超愛這題！",
+    short: "Early on, a duplicate config key caused both sides of my UAT-vs-PRD script to query UAT and silently report a fake 100% match. I caught the suspicious result, reran against archived production data, corrected the Jira ticket, and enforced separate environment files with hostname guardrails.",
+    standard: "Early on while building our UAT-vs-PRD validation script, I merged both environment configs into one file. Duplicate keys silently overwrote each other, so both sides connected to UAT and reported a 'perfect match' without throwing an error. Once I noticed the numbers looked suspiciously identical, I immediately flagged it, reran the true comparison against archived production data, and corrected the Jira record. More importantly, I redesigned the wrapper to require separate config files per environment and enforce hostname checks for 'uat' and 'prd'. It taught me that a check is only as good as its baseline.",
+    deep: "If asked 'Why did you share that mistake openly?': In BI and finance, silent false positives are far more dangerous than loud errors. Being transparent builds trust with DE and business teams, and turning the mistake into a hard hostname check guarantees it can never happen again."
   },
   {
     cat: "行政與薪資",
     q: "11. What are your salary expectations, notice period, and relocation timeline?",
     zh: "重點：Notice 30 天、完全願意搬遷東京（需簽證）、薪資不先自砍，先問區間或報 L5 合理區間 ¥11M–¥13M。",
-    a: "My current notice period is 30 days, and I'm fully open to relocating to Tokyo once the visa process is completed. For compensation, I'm looking for a competitive total compensation package aligned with the Tokyo market and the level of this role — could you share the budgeted range for this position? (If pressed: I'd expect somewhere in the ¥11M to ¥13M JPY total compensation range depending on the level and equity structure.)"
+    short: "My notice period is 30 days, I'm fully open to relocating to Tokyo with visa sponsorship, and I'm looking for a competitive total compensation package aligned with the Tokyo market for this level.",
+    standard: "My current notice period is 30 days, and I'm fully open to relocating to Tokyo once the visa process is completed. For compensation, I'm looking for a competitive total compensation package aligned with the Tokyo market and the level of this role — could you share the budgeted range for this position?",
+    deep: "If pressed for a specific number: Based on Tokyo market benchmarks for an experienced BIE, I'd expect somewhere in the ¥11M to ¥13M JPY total compensation range, depending on the level and equity structure — and I'm open to discussing the full package."
   },
   {
     cat: "反問面試官",
     q: "12. Do you have any questions for me? (結尾高分反問)",
     zh: "重點：挑 2 題問就好！一題幫自己確認開發比例，一題引導對方聊 AI 工具。",
-    a: "1) What is the typical split in this role between hands-on BI/data engineering (modeling, SQL, dashboards, automation) versus ad-hoc business analysis?  2) I noticed the JD emphasizes GenAI and AI tools in daily workflows — how is the JP OPS STAR team currently applying AI to BI or analytics?  3) What would success look like in the first 90 days for someone joining this team?"
+    short: "1) What is the typical split between BI engineering vs. ad-hoc analysis in this role?  2) How is the JP OPS STAR team currently applying GenAI in BI workflows?",
+    standard: "1) What is the typical split in this role between hands-on BI/data engineering (modeling, SQL, dashboards, automation) versus ad-hoc business analysis?  2) I noticed the JD emphasizes GenAI and AI tools in daily workflows — how is the JP OPS STAR team currently applying AI to BI or analytics?  3) What would success look like in the first 90 days for someone joining this team?",
+    deep: "Bonus question if interviewing with the Hiring Manager: What is the biggest data or reporting bottleneck the JP OPS STAR team is trying to solve over the next 6 months?"
+  },
+  {
+    cat: "技術深度",
+    q: "13. Walk me through your Alteryx-to-SQL optimization — how did you find the bottleneck and verify accuracy?",
+    zh: "重點：展現工程務實度！一個改 set-based SQL（11.5–16 hr → 40 min），一個在 Alteryx 重構消 OOM（8+ hr → 6 min），並做逐筆對帳。",
+    short: "I profiled the month-end jobs, rewrote one heavy multi-join workflow into set-based SQL (cutting 11.5–16 hrs to ~40 mins), and redesigned another directly in Alteryx to eliminate OOM crashes (8+ hrs to ~6 mins), verifying identical output on every row.",
+    standard: "Two critical month-end Alteryx workflows were bottlenecking Finance close — one took 11.5 to 16 hours, and another ran 8+ hours before crashing with out-of-memory errors. For the first, I saw it was pulling huge tables into memory for row-by-row processing, so I pushed the logic down into set-based SQL in PostgreSQL — cutting runtime to ~40 minutes. For the second, keeping it in Alteryx made more sense for downstream handoffs, so I redesigned the join order and filtered early to eliminate OOM failures, dropping it to ~6 minutes. Before switching over, I ran full row-level reconciliation against legacy outputs to confirm 100% identical numbers.",
+    deep: "If asked 'How did you optimize the 12-minute live billing SQL queries down to 5 seconds?': I read the PostgreSQL execution plan and saw a range CTE was estimated at 1 row instead of ~10,000, forcing a repeated nested loop. Rewriting it with LATERAL joins and aggregate FILTER clauses cut four queries from 762s to 5s with exact row-level parity."
+  },
+  {
+    cat: "技術深度",
+    q: "14. How do you use Python in your BI work?",
+    zh: "重點：JD Basic 明確列了 Python！強調你用 Python 做「自動化工程、API 整合、QA 驗證與報表自動化」，而非只是跑 notebook。",
+    short: "I use Python heavily for BI automation and QA — parsing Tableau and Alteryx XML for static checks and lineage, calling Alteryx Server REST API to auto-rerun failed jobs, building Flask reporting apps over Oracle, and running automated data reconciliation.",
+    standard: "I use Python across three areas of BI engineering. First, release QA and metadata parsing — I wrote Python scripts that parse Tableau workbook XML against 15 static rules and parse 200+ Alteryx workflow XML files via REST API to generate a searchable lineage catalog. Second, platform operations — I built a Python macro to monitor and auto-rerun failed Alteryx Server jobs, and automated UAT-vs-PRD reconciliation reports in pandas and Excel. Third, earlier at Katun and foodpanda, I built a Python Flask reporting portal over Oracle (cutting report generation time by 75%) and Python web scrapers with text analysis.",
+    deep: "If asked 'Do you prefer SQL or Python for data transformation?': I default to set-based SQL inside the data warehouse for heavy joins and aggregations because it's faster and easier to govern, and use Python for orchestration, API calls, XML parsing, and automated QA checks."
+  },
+  {
+    cat: "Amazon LP 行為題",
+    q: "15. Tell me about a time you dealt with ambiguous or changing requirements. (Customer Obsession)",
+    zh: "重點：展現「先對齊定義、小步驗證、把未完成需求切出跟進票」的成熟做法，不怕模糊需求。",
+    short: "When building our group-wide performance platform for global Finance and Sales, definitions kept shifting weekly. I aligned stakeholders on a documented metric spec, introduced weekly tracked releases with an issue log, and split unfinished items into follow-up tickets so releases never stalled.",
+    standard: "Right after our group-wide performance reporting platform launched, Finance, Sales, and FP&A sent weekly feedback and shifting metric definitions. Early on, changes slipped through or broke older views. To handle the ambiguity, I partnered with stakeholders to document exact KPI definitions, introduced a structured weekly release log tracking open vs. shipped items, and split unfinished requests into dedicated follow-up Jira tickets. That kept weekly delivery predictable while uncovering an upstream classification flaw during UAT that prevented sales commission misreporting.",
+    deep: "If asked 'How do you handle two departments wanting different definitions of the same KPI?': I bring both sides together with real sample records, show the exact dollar or volume difference between the two definitions, and either align on one shared definition or label them explicitly as separate metrics in the semantic layer."
+  },
+  {
+    cat: "Amazon LP 行為題",
+    q: "16. How do you balance a quick fix vs. a long-term scalable solution? (Bias for Action)",
+    zh: "重點：展現工程取捨思維！緊急產線事故先止血（Bias for Action），同時立刻開票修根因並加防呆（Insist on Highest Standards）。",
+    short: "When a production report breaks before a deadline, I deliver a verified workaround first to unblock business users, then immediately log a follow-up ticket to fix the root cause in the warehouse and add an automated alert so it doesn't recur.",
+    standard: "I look at urgency and blast radius. When a key client's October CO2 report silently dropped from ~100 shipments to 15, the immediate priority was restoring accurate numbers — so I used my lineage catalog to pinpoint the retired upstream file, rewired the workflow directly to the data warehouse, and verified 100% historical parity. Once the client was unblocked, I went back and addressed the long-term scalability by replacing fragile intermediate files with warehouse tables and adding automated volume-drop alerts. That way we move fast without accumulating silent tech debt.",
+    deep: "If asked 'When would you refuse a quick hack?': Whenever a shortcut risks silent data corruption or security exposure — like when I flagged permission-bypass risks in Tableau Data Apps before adoption, or blocked a release that overstated shipment volume by 2.7%."
   }
 ];
 
@@ -848,9 +937,15 @@ document.getElementById("introContainer").innerHTML = INTRO_PARTS.map((p, i) => 
   </div>
 `).join("");
 
-// Q&A tab
+// Q&A tab (3 versions per question: short / standard / deep)
 let currentQaCat = "全部";
+const qaMode = {};
 const qaCats = ["全部", ...new Set(QA_LIST.map(x => x.cat))];
+window.setQaMode = (gi, mode) => { qaMode[gi] = mode; renderQa(); };
+window.speakQaAns = (gi) => {
+  const m = qaMode[gi] || "standard";
+  speak(QA_LIST[gi][m]);
+};
 function renderQa() {
   const pillsEl = document.getElementById("qaPills");
   pillsEl.innerHTML = "";
@@ -864,6 +959,7 @@ function renderQa() {
   const list = QA_LIST.filter(x => currentQaCat === "全部" || x.cat === currentQaCat);
   document.getElementById("qaContainer").innerHTML = list.map(item => {
     const gi = QA_LIST.indexOf(item);
+    const m = qaMode[gi] || "standard";
     return `
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;">
@@ -873,11 +969,16 @@ function renderQa() {
           </div>
           <div style="display:flex;gap:6px;flex-shrink:0;">
             <button onclick="speak(QA_LIST[${gi}].q)" title="聽問題">🔊 問題</button>
-            <button class="btn-primary" onclick="speak(QA_LIST[${gi}].a)" title="聽示範回答">🔊 聽回答</button>
+            <button class="btn-primary" onclick="speakQaAns(${gi})" title="聽目前版本回答">🔊 聽回答</button>
           </div>
         </div>
         <div style="font-size:13.5px;color:var(--amber);background:var(--amber-soft);padding:8px 12px;border-radius:8px;margin-bottom:10px;">🎯 ${item.zh}</div>
-        <p style="margin:0;font-size:14.8px;line-height:1.65;">${item.a}</p>
+        <div class="pills" style="margin-bottom:10px;">
+          <button class="pill ${m==='short'?'active':''}" onclick="setQaMode(${gi},'short')">⚡ 簡短版 (30s)</button>
+          <button class="pill ${m==='standard'?'active':''}" onclick="setQaMode(${gi},'standard')">📘 標準版 (60-90s)</button>
+          <button class="pill ${m==='deep'?'active':''}" onclick="setQaMode(${gi},'deep')">🔍 追問版 (Dive Deep)</button>
+        </div>
+        <p style="margin:0;font-size:14.8px;line-height:1.65;">${item[m]}</p>
       </div>
     `;
   }).join("");
